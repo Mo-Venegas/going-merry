@@ -1,0 +1,951 @@
+/* Links page (/links, P2a 2026-11-16; edit mode P2b and pages 2026-11-17). Deck tokens only, so it follows the theme.
+   Four looks, set per page in edit mode's Settings (<div class=lk-pg data-tiles=…>): cards, tiles, ports (portholes), index. */
+.lk-top .brand{color:var(--text);text-decoration:none;display:flex;align-items:center;gap:10px}
+.lk-title{font:800 22px/1 var(--font-display);color:var(--accent);white-space:nowrap;padding-left:14px;border-left:1px solid var(--line2)}
+.lk-search{flex:1000 1 300px;max-width:720px;min-width:0;display:flex;align-items:center;gap:10px;height:30px;padding:0 12px;box-sizing:border-box;
+  border:1px solid var(--line2);border-radius:var(--r-control);background:rgba(6,15,23,.55)}
+.lk-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.lk-search span{color:var(--dim);font-size:17px;line-height:1}
+/* Header buttons sit exactly where the front page's do (the owner, 2026-11-17: "line up… so I can swap between them without
+   moving the mouse"): same 56 px bar, Planner and Edit in the same places, Today as wide as Launch ▾ (89 px). */
+.lk-top .lk-today{min-width:89px;box-sizing:border-box;justify-content:center;text-align:center}
+.lk-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:500 15px var(--font)}
+.lk-search input::placeholder{color:var(--dim)}
+.lk-search input::-webkit-search-cancel-button{filter:invert(1) opacity(.45)}
+
+main.lk-page{width:100%;margin:0;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+#lkmain,.lk-pg{display:flex;flex-direction:column;gap:12px}
+.lk-pg[hidden]{display:none}
+/* page tabs (the owner, 2026-11-17: "click a button and switch to it… if I click it again nothing happens"): one is always on */
+.lk-tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}
+.lk-tabs[data-n="1"]{display:none}.editing .lk-tabs[data-n="1"]{display:flex}
+.lk-tab{font:700 17px/1 var(--font-display);padding:9px 18px 10px;color:var(--muted);background:rgba(13,27,40,.72);cursor:pointer;
+  border:1px solid var(--line);border-top:2px solid transparent;border-radius:var(--r-control)}
+@media (hover:hover){.lk-tab:hover{color:var(--text);border-color:var(--line2);border-top-color:transparent}}
+.lk-tab[aria-selected=true]{color:var(--text);background:var(--sec);border-top-color:var(--accent);cursor:default}
+.lk-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lk-tab.lk-newpage{display:none;font:600 13px/1 var(--font);border-style:dashed;border-color:var(--line2);color:var(--muted)}
+.editing .lk-tab.lk-newpage{display:inline-flex;align-items:center}
+/* the tabs sit centred at the bottom of the screen, on a dark strip above the rail (the owner, 2026-11-17: "center the Homepage
+   and Category… page buttons too and put them at the bottom"); the page leaves room under its last row for them */
+.lk-tabs{position:fixed;left:16px;right:16px;bottom:22px;width:fit-content;margin:0 auto;z-index:40;justify-content:center;
+  padding:6px;border-radius:12px;background:rgba(8,18,28,.82);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.4);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lk-tabs .lk-tab{border-top:1px solid var(--line);border-bottom:2px solid transparent}
+@media (hover:hover){.lk-tabs .lk-tab:hover{border-color:var(--line2);border-bottom-color:transparent}}
+.lk-tabs .lk-tab[aria-selected=true]{border-color:var(--line2);border-bottom-color:var(--accent)}
+#lkmain{padding-bottom:84px}
+/* desktop: the page scrolls inside main (the shared body is fixed to the window there), and the links sit a little above
+   the middle of the height: free space splits 4 above to 3 below the links, between the header and the tab strip (was 2:3, then 1:1; the owner: "Little bit more down?") (the owner, 2026-11-17: "more centered to the height, just
+   not like perfectly") */
+@media (min-width:1100px) and (min-height:600px){
+  main.lk-page{min-height:0;overflow:auto}
+  #lkmain{flex:1 0 auto}
+  #lkmain::before{content:"";flex:4 1 0}
+  #lkmain::after{content:"";flex:3 1 0}
+}
+@media (hover:hover){.lk-tab.lk-newpage:hover{color:var(--accent);border-color:var(--accent)}}
+.lk-finds{display:flex;gap:8px;flex-wrap:wrap}.lk-finds:not(:has(:not([hidden]))){display:none}
+.lk-web,.lk-none,.lk-empty{align-self:flex-start;margin:0;padding:8px 12px;border-radius:var(--r-card);background:var(--sec);font-size:14px;color:var(--muted)}
+.lk-web{font:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;border:1px dashed var(--line2);text-decoration:none}
+.lk-web b{color:var(--text);font-weight:600}
+.lk-web .kbd{margin:0 0 0 10px;color:var(--dim)}
+.lk-web.sel{border-style:solid;border-color:var(--accent);color:var(--text)}
+/* the search dropdown (the owner, 2026-11-17: "instead of changing the page… an updating clickable and scrollable dropdown") */
+.lk-drop{position:fixed;z-index:60;box-sizing:border-box;max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.lk-drop[hidden]{display:none}
+.lk-drop-list{display:flex;flex-direction:column;gap:2px}.lk-drop-list:empty{display:none}
+.lk-hit{display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;scroll-margin:6px}
+.lk-hit .lk-ic{width:34px;height:34px;border-radius:8px}
+.lk-hit .lk-ic img{width:22px;height:22px}
+.lk-hit .lk-ic.letter{font-size:16px}
+.lk-hit-tx{flex:1;min-width:0;display:flex;align-items:baseline;gap:12px}
+.lk-hit-tx b{flex:none;max-width:75%;font:600 15px/1.3 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-hit-tx small{margin-left:auto;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lk-hit.sel{background:var(--accent-tint);box-shadow:inset 0 0 0 1px var(--accent)}
+.lk-drop .lk-web{align-self:stretch;border-radius:8px}
+.lk-drop .lk-none{align-self:stretch;background:none;padding:6px 10px}
+
+/* groups share rows, each as wide as its number of links (--n), so rows come out even and fill 1920 px */
+.lk-groups{display:flex;flex-wrap:wrap;gap:12px;--unit:120px}
+.lk-group{flex:var(--n) 1 calc(var(--n) * var(--unit));min-width:0}
+.lk-group>.body{padding:10px 12px 12px}
+.lk-group>header .meta{font-variant-numeric:tabular-nums}
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+/* links with no group: one open grid straight on the scene. Portholes and Index have no tile of their own to read
+   against the sky, so they get one sheet of paper under the lot. */
+.lk-flat{min-width:0}
+[data-tiles=ports] .lk-flat,[data-tiles=index] .lk-flat{background:var(--sec);border:1px solid var(--line);
+  border-top:2px solid color-mix(in srgb,var(--accent) 70%,var(--text));border-radius:var(--r-panel);padding:14px 12px}
+
+/* the tile, as Cards (default) */
+.lk{position:relative;display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px;color:var(--text);text-decoration:none;
+  border:1px solid var(--line);border-radius:var(--r-card);background:var(--panel2)}
+.lk.sel{border-color:var(--accent)}@media (hover:hover){.lk:hover{border-color:var(--accent)}}
+.lk.sel{box-shadow:0 0 0 3px var(--accent-tint)}
+.lk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lk.miss{display:none!important}
+.lk-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.lk-ic img{width:28px;height:28px;object-fit:contain}
+.lk-ic.letter{font:800 20px/1 var(--font-display);color:#fff}
+.lk-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.lk-tx b{font:700 16px/1.2 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-tx small{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-tags{display:none}
+.lk-flag{position:absolute;top:5px;right:7px;font:600 9.5px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+
+/* Tiles: each app filled with its own colour (toned toward the deck so light colours stay dark), like Heimdall */
+[data-tiles=tiles] .lk-groups{--unit:130px}
+[data-tiles=tiles] .lk-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+[data-tiles=tiles] .lk{min-height:82px;padding:14px 16px;gap:14px;border:0;background:color-mix(in srgb,var(--c) 58%,#0b1722);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+[data-tiles=tiles] .lk.sel{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 3px var(--accent-tint)}@media (hover:hover){[data-tiles=tiles] .lk:hover{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 3px var(--accent-tint)}}
+[data-tiles=tiles] .lk-ic{width:52px;height:52px;border-radius:10px;background:rgba(0,0,0,.24)}
+[data-tiles=tiles] .lk-ic img{width:36px;height:36px}
+[data-tiles=tiles] .lk-tx b{font-size:19px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+[data-tiles=tiles] .lk-tx small{color:rgba(255,255,255,.7)}
+[data-tiles=tiles] .lk-flag{color:rgba(255,255,255,.65)}
+/* A page with no groups (the Homepage), in every look: the grid sits centred in at most 1700 px, the last row centred
+   too, with fewer and bigger links so it uses the height instead of a strip along the top (the owner, 2026-11-17).
+   Phones keep the plain grids. */
+@media (min-width:721px){
+  .lk-flat{width:100%;max-width:1700px;margin:14px auto 0}
+  .lk-flat .lk-grid{--cols:6;--gap:18px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gap)}
+  .lk-flat .lk{flex:0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols))}
+  [data-tiles=cards] .lk-flat .lk,[data-tiles=tiles] .lk-flat .lk{min-height:120px;padding:18px 20px;gap:16px}
+  [data-tiles=cards] .lk-flat .lk-ic,[data-tiles=tiles] .lk-flat .lk-ic{width:66px;height:66px;border-radius:12px}
+  [data-tiles=cards] .lk-flat .lk-ic img,[data-tiles=tiles] .lk-flat .lk-ic img{width:44px;height:44px}
+  [data-tiles=cards] .lk-flat .lk-ic.letter,[data-tiles=tiles] .lk-flat .lk-ic.letter{font-size:26px}
+  [data-tiles=cards] .lk-flat .lk-tx,[data-tiles=tiles] .lk-flat .lk-tx{gap:4px}
+  [data-tiles=cards] .lk-flat .lk-tx b,[data-tiles=tiles] .lk-flat .lk-tx b{font-size:20px;line-height:1.15;white-space:normal;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  [data-tiles=cards] .lk-flat .lk-tx small,[data-tiles=tiles] .lk-flat .lk-tx small{font-size:13px}
+  [data-tiles=ports] .lk-flat{padding:26px 20px}
+  [data-tiles=ports] .lk-flat .lk-grid{--cols:8;--gap:16px;row-gap:30px}
+  [data-tiles=ports] .lk-flat .lk{gap:12px}
+  [data-tiles=ports] .lk-flat .lk-ic{width:100px;height:100px}
+  [data-tiles=ports] .lk-flat .lk-ic img{width:56px;height:56px}
+  [data-tiles=ports] .lk-flat .lk-ic.letter{font-size:38px}
+  [data-tiles=ports] .lk-flat .lk-tx b{font-size:16px}
+  [data-tiles=index] .lk-flat{max-width:1400px;padding:12px 24px}
+  #lkmain [data-tiles=index] .lk-flat .lk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:36px}
+  [data-tiles=index] .lk-flat .lk{padding:13px 8px}
+  [data-tiles=index] .lk-flat .lk-ic{width:38px;height:38px}
+  [data-tiles=index] .lk-flat .lk-ic img{width:26px;height:26px}
+  [data-tiles=index] .lk-flat .lk-tx b{font-size:17px}
+}
+@media (min-width:721px) and (max-width:1680px){.lk-flat .lk-grid{--cols:5}[data-tiles=ports] .lk-flat .lk-grid{--cols:7}}
+@media (min-width:721px) and (max-width:1300px){.lk-flat .lk-grid{--cols:4;--gap:14px}[data-tiles=ports] .lk-flat .lk-grid{--cols:6}
+  #lkmain [data-tiles=index] .lk-flat .lk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-tiles=cards] .lk-flat .lk,[data-tiles=tiles] .lk-flat .lk{padding:16px;gap:14px}
+  [data-tiles=cards] .lk-flat .lk-ic,[data-tiles=tiles] .lk-flat .lk-ic{width:54px;height:54px}
+  [data-tiles=cards] .lk-flat .lk-ic img,[data-tiles=tiles] .lk-flat .lk-ic img{width:36px;height:36px}
+  [data-tiles=ports] .lk-flat .lk-ic{width:84px;height:84px}[data-tiles=ports] .lk-flat .lk-ic img{width:46px;height:46px}}
+@media (min-width:721px) and (max-width:940px){.lk-flat .lk-grid{--cols:3}[data-tiles=ports] .lk-flat .lk-grid{--cols:4}}
+
+/* inside a section too: links keep one width and each row is centred in its section, so a short row sits in the middle
+   instead of leaving a gap on the right (the owner, 2026-11-17: "centered in the category"). Index stays a one-column list. */
+@media (min-width:721px){
+  :is(.lk-groups,.lk-blocks) .lk-grid{--tw:230px;display:flex;flex-wrap:wrap;justify-content:center}
+  :is(.lk-groups,.lk-blocks) .lk{flex:0 0 var(--tw);max-width:100%}
+  [data-tiles=tiles] :is(.lk-groups,.lk-blocks) .lk-grid{--tw:250px}
+  [data-tiles=ports] :is(.lk-groups,.lk-blocks) .lk-grid{--tw:124px}
+  #lkmain [data-tiles=index] :is(.lk-groups,.lk-blocks) .lk-grid{display:grid}
+  [data-tiles=cards] :is(.lk-groups,.lk-blocks) .lk-tx b,[data-tiles=tiles] :is(.lk-groups,.lk-blocks) .lk-tx b{white-space:normal;line-height:1.15;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+
+/* corners rounded a bit on this page: links, tabs, sections, sheets (the owner, 2026-11-17; the rest of Merry keeps 3 px) */
+.lk-pg .lk{border-radius:8px}
+.lk-tab{border-radius:6px}
+.lk-pg .lk-group,.lk-pg .lk-flat{border-radius:10px}
+.lk-pg .lk-group>header{border-radius:10px 10px 0 0}
+
+/* Portholes: round icons with a ring in the app's colour, name underneath, like a phone's home screen */
+[data-tiles=ports] .lk-groups{--unit:128px}
+[data-tiles=ports] .lk-grid{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:12px 8px}
+[data-tiles=ports] .lk{flex-direction:column;gap:9px;padding:10px 4px 8px;border-color:transparent;background:none;text-align:center}
+[data-tiles=ports] .lk.sel{border-color:transparent;box-shadow:none}@media (hover:hover){[data-tiles=ports] .lk:hover{border-color:transparent;box-shadow:none}}
+[data-tiles=ports] .lk-ic{width:72px;height:72px;border-radius:50%;background:var(--c);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,#b9c8d0),0 0 0 5px rgba(6,15,23,.55),inset 0 4px 10px rgba(0,0,0,.4)}
+[data-tiles=ports] .lk.sel .lk-ic{box-shadow:0 0 0 3px var(--accent),0 0 0 7px var(--accent-tint),inset 0 4px 10px rgba(0,0,0,.4)}@media (hover:hover){[data-tiles=ports] .lk:hover .lk-ic{box-shadow:0 0 0 3px var(--accent),0 0 0 7px var(--accent-tint),inset 0 4px 10px rgba(0,0,0,.4)}}
+[data-tiles=ports] .lk-ic img{width:40px;height:40px}
+[data-tiles=ports] .lk-ic.letter{font-size:28px}
+[data-tiles=ports] .lk-tx{align-items:center;max-width:100%}
+[data-tiles=ports] .lk-tx b{font:600 14px/1.25 var(--font);white-space:normal}
+[data-tiles=ports] .lk.sel .lk-tx b{color:var(--accent)}
+[data-tiles=ports] .lk-tx small{display:none}
+[data-tiles=ports] .lk-flag{top:0;right:auto;left:0;width:100%;text-align:center}
+
+/* Index: a newspaper index, groups as columns of rows with host and tags */
+[data-tiles=index] .lk-group{flex:none}
+[data-tiles=index] .lk-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));align-items:stretch}
+[data-tiles=index] .lk-grid{grid-template-columns:minmax(0,1fr);gap:0}
+[data-tiles=index] .lk-flat{padding:6px 14px}
+[data-tiles=index] .lk-flat .lk-grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));column-gap:28px}
+[data-tiles=index] .lk-flat .lk:last-child{border-bottom:1px solid var(--line)}
+[data-tiles=index] .lk-group>.body{padding:4px 10px 8px}
+[data-tiles=index] .lk{gap:10px;padding:8px 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+[data-tiles=index] .lk:last-child{border-bottom:0}
+[data-tiles=index] .lk.sel{background:var(--accent-tint);box-shadow:none}@media (hover:hover){[data-tiles=index] .lk:hover{background:var(--accent-tint);box-shadow:none}}
+[data-tiles=index] .lk-ic{width:30px;height:30px;border-radius:6px}
+[data-tiles=index] .lk-ic img{width:20px;height:20px}
+[data-tiles=index] .lk-tx{flex:1;flex-direction:row;align-items:baseline;gap:10px}
+[data-tiles=index] .lk-tx b{font:600 15px/1.3 var(--font)}
+[data-tiles=index] .lk.sel .lk-tx b{color:var(--accent)}
+[data-tiles=index] .lk-tx{min-width:0}
+[data-tiles=index] .lk-tx b{flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis}
+[data-tiles=index] .lk-tx small{margin-left:auto;min-width:0}
+[data-tiles=index] .lk-tags{display:flex;gap:4px;flex:none}
+[data-tiles=index] .lk-tags i{font:600 10.5px/1.6 var(--font);font-style:normal;color:var(--muted);border:1px solid var(--line2);border-radius:var(--r-control);padding:0 5px}
+[data-tiles=index] .lk-flag{position:static;flex:none}
+
+/* ---------- edit mode (P2b) ---------- */
+.lk-top #lkedit[aria-pressed=true]{background:var(--accent);color:var(--gold-ink);border-color:var(--accent)}
+.lk-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;margin:0 0 4px;
+  background:color-mix(in srgb,var(--panel2) 92%,transparent);border-bottom:1px solid var(--accent);backdrop-filter:blur(6px)}
+.lk-bar>b{font:700 15px var(--font-display);color:var(--accent);letter-spacing:.02em}
+.lk-bar .hint{font-size:13px;color:var(--muted)}
+.lk-bar .spacer,.lk-ed footer .spacer{flex:1}
+.btn.primary{background:var(--accent);color:var(--gold-ink);border-color:var(--accent);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.editing .lk{cursor:grab;outline:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+@media (hover:hover){.editing .lk:hover{outline-style:solid}}
+.lk-dropping main.lk-page{outline:2px dashed var(--accent);outline-offset:-6px;border-radius:var(--r-panel)}
+.lk-dropping main.lk-page::before{content:"Drop to add this link";position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:80;
+  background:var(--panel2);border:1px solid var(--accent);border-radius:var(--r-card);padding:12px 20px;font:700 18px var(--font-display);box-shadow:var(--shadow-overlay)}
+#lktoast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,8px);opacity:0;pointer-events:none;z-index:90;display:flex;align-items:center;gap:12px;
+  background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:var(--r-card);padding:8px 10px 8px 14px;font-size:14px;
+  box-shadow:var(--shadow-overlay);transition:opacity .15s,transform .15s;max-width:calc(100vw - 32px)}
+#lktoast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+
+/* dialogs: editor, link list, settings, All list */
+dialog.lk-dlg{padding:0;color:var(--text);background:var(--panel);border:1px solid var(--line2);border-top:2px solid var(--accent);border-radius:var(--r-modal);
+  box-shadow:var(--shadow-overlay);width:min(640px,calc(100vw - 32px));max-height:min(88vh,1000px);flex-direction:column}
+dialog.lk-dlg[open]{display:flex}
+dialog.lk-dlg::backdrop{background:rgba(3,9,14,.62);backdrop-filter:blur(2px)}
+.lk-dlg>header,.lk-dlg form>header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.lk-dlg h2{font:700 22px/1.1 var(--font-display);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-dlg header .meta{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.lk-dlg header .meta{margin-left:auto}.lk-dlg header .lk-dlg-q{margin-left:12px}
+.lk-dlg form{display:flex;flex-direction:column;min-height:0;flex:1}
+.lk-dlg-body{overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.lk-dlg .ed-lab small{font-weight:400;color:var(--dim)}
+.lk-dlg label>span,.lk-dlg .ed-lab{display:block;font:600 12px var(--font);color:var(--muted);margin:0 0 4px}
+.lk-dlg label>span small,.lk-dlg legend small{font-weight:400;color:var(--dim)}
+.lk-dlg input:not([type=checkbox]):not([type=color]):not([type=file]),.lk-dlg select,.lk-dlg textarea{width:100%;box-sizing:border-box;
+  background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:var(--r-control);padding:8px 10px;font:500 15px var(--font)}
+.lk-dlg input:focus,.lk-dlg select:focus,.lk-dlg textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.lk-dlg textarea{resize:vertical;min-height:52px}
+.lk-dlg input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+.lk-dlg footer{display:flex;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.lk-dlg .btn{font-size:14px;padding:7px 14px}.lk-dlg .btn.sm,.lk-menu .btn{font-size:12px;padding:4px 10px}
+
+/* Settings: a dropdown under its button in the edit bar */
+.lk-menuwrap{position:relative;display:inline-flex}
+.lk-bar [data-opts][aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+.lk-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:40;width:376px;max-height:min(72vh,660px);overflow:auto;display:flex;flex-direction:column;
+  background:var(--panel);border:1px solid var(--line2);border-top:2px solid var(--accent);border-radius:var(--r-card);box-shadow:var(--shadow-overlay)}
+.lk-menu[hidden]{display:none}
+.lk-menu section{display:flex;flex-direction:column;gap:9px;padding:12px 14px 14px;border-bottom:1px solid var(--line)}
+.lk-menu section:last-child{border-bottom:0}
+.lk-menu h3,.ed-sec h3{margin:0;font:600 11px var(--font);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.lk-menu h3 small{text-transform:none;letter-spacing:0;font-weight:400}
+.lk-menu section>small{font-size:12px;color:var(--dim)}
+.mn-row{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px;font:600 12px var(--font);color:var(--muted)}
+.lk-menu input[name=pagename]{width:100%;box-sizing:border-box;background:var(--bg2);color:var(--text);border:1px solid var(--line2);
+  border-radius:var(--r-control);padding:6px 9px;font:500 14px var(--font)}
+.lk-menu input[name=pagename]:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.mn-looks{display:flex}
+.mn-looks button{flex:1;font:600 12px var(--font);color:var(--muted);background:var(--bg2);border:1px solid var(--line2);margin-left:-1px;padding:6px 4px;cursor:pointer}
+.mn-looks button:first-child{margin-left:0;border-radius:var(--r-control) 0 0 var(--r-control)}.mn-looks button:last-child{border-radius:0 var(--r-control) var(--r-control) 0}
+@media (hover:hover){.mn-looks button:hover{color:var(--text)}}
+.mn-looks button[aria-pressed=true]{color:var(--gold-ink);background:var(--accent);border-color:var(--accent);cursor:default;position:relative}
+.lk-menu .mn-del{align-self:flex-start;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.lk-menu .opt-hist li{font-size:13px;padding:5px 0}
+
+/* the link editor: the address on top, then Details beside Look, then where it shows */
+dialog.lk-ed{width:min(920px,calc(100vw - 32px))}
+.lk-ed .lk-dlg-body{gap:14px}
+.ed-addr{display:flex;flex-direction:column;gap:6px}
+.ed-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.ed-sec{display:flex;flex-direction:column;gap:12px;min-width:0;padding:12px 14px 14px;border:1px solid var(--line);border-radius:var(--r-card);background:rgba(6,15,23,.3)}
+.ed-sec textarea{min-height:76px}
+.ed-prev{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--panel2)}
+.ed-places{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 14px}
+.ed-place{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ed-place>label{font:600 12px var(--font);color:var(--muted)}
+.ed-place input[hidden]{display:none}
+.ed-prev .lk-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ed-prev .lk-ic img{width:28px;height:28px;object-fit:contain}
+.ed-prev .lk-ic.letter{font:800 20px/1 var(--font-display);color:#fff}
+.ed-prev .lk-tx{min-width:0;display:flex;flex-direction:column}
+.ed-prev b{font:700 16px/1.2 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-prev small{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-status{margin:0;min-height:18px;font-size:13px;color:var(--muted)}
+.ed-status.busy::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:lkspin .8s linear infinite;vertical-align:-1px}
+@keyframes lkspin{to{transform:rotate(360deg)}}
+.ed-icons{border:0;margin:0;padding:0;min-width:0}
+.ed-icons legend{font:600 12px var(--font);color:var(--muted);padding:0;margin:0 0 6px}
+.ed-cands{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.ed-cand.ed-up{border-style:dashed;margin:0}.ed-cand.ed-up .ed-ci{background:none;font-size:22px;color:var(--muted)}
+.lk-dlg label.ed-up>span{margin:0;display:grid}@media (hover:hover){.ed-cand.ed-up:hover{border-color:var(--accent);color:var(--text)}}
+.ed-cand{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;width:74px;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r-card);cursor:pointer;color:var(--muted);font:inherit}
+.ed-cand[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-tint);color:var(--text)}
+.ed-cand small{font-size:10.5px;line-height:1.2;text-align:center}
+.ed-ci{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:var(--panel3)}
+.ed-ci img{width:34px;height:34px;object-fit:contain}.ed-ci.letter{font:800 16px var(--font-display);color:var(--text)}
+.lk-ed.drop{outline:2px dashed var(--accent);outline-offset:-4px}
+.ed-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.ed-row>label.ed-color{flex:none}
+.ed-color input{width:64px;height:38px;padding:2px;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r-control);cursor:pointer}
+.ed-swatches{display:flex;gap:6px;padding-bottom:4px}
+.ed-swatches button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);background:var(--s);cursor:pointer}
+@media (hover:hover){.ed-swatches button:hover{border-color:var(--accent)}}
+.ed-checks{display:flex;gap:8px 22px;flex-wrap:wrap}
+.ed-checks label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.ed-checks small{color:var(--dim);font-size:12px}
+.ed-use{font:600 12px var(--font);color:var(--accent);background:none;border:0;padding:0 0 0 6px;cursor:pointer}
+.ed-dup{color:var(--warn)}
+.lk-ed footer .ed-del{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+
+dialog.lk-lib{width:min(1100px,calc(100vw - 32px))}
+.lib-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px 0}
+.lib-tools .lk-dlg-q{flex:1 1 260px;width:auto!important}
+.lib-chips{display:flex;gap:6px;flex-wrap:wrap}
+.lib-chips button,.lk-dlg .lib-chips button{font:600 12px var(--font);color:var(--muted);background:transparent;border:1px solid var(--line2);border-radius:var(--r-control);padding:5px 10px;cursor:pointer}
+.lib-chips button.on{color:var(--gold-ink);background:var(--accent);border-color:var(--accent)}
+.lib-t{width:100%;border-collapse:collapse;font-size:14px}
+.lib-t th{position:sticky;top:-14px;background:var(--panel);text-align:left;font:600 11px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--dim);padding:6px 8px;border-bottom:1px solid var(--line2)}
+.lib-t td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.lib-t td.lib-w{width:200px}.lib-t td:not(:first-child):not(.lib-w){width:1%;white-space:nowrap}
+.lk-dlg .lib-w label span{display:none}
+.lib-name{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:0;min-width:0}
+.lib-name .lk-ic{width:32px;height:32px;border-radius:7px}.lib-name .lk-ic img{width:22px;height:22px}.lib-name .lk-ic.letter{font-size:15px}
+.lib-name>span:last-child{display:flex;flex-direction:column;min-width:0}
+.lib-name b{font-weight:600}.lib-name small{color:var(--dim);font-size:12px}
+.lib-name small i{font-style:normal;color:var(--muted);border:1px solid var(--line2);border-radius:var(--r-control);padding:0 5px;font-size:10.5px}
+@media (hover:hover){.lib-name:hover b{color:var(--accent)}}
+.lib-t select{padding:5px 8px!important;font-size:13px!important}
+.lib-tg{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.lk-dlg .lib-tg span{display:none}
+.lib-none{text-align:center;color:var(--dim);padding:24px!important}
+
+.opt-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.opt-row small{color:var(--dim);font-size:12px}
+.opt-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.opt-hist li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.opt-hist li small{color:var(--muted)}.opt-hist .dim{color:var(--dim);font-size:13px}
+
+/* the All links list (the header button) */
+dialog.lk-dlg#lkall{width:min(1500px,calc(100vw - 32px))}
+#lkall header .lk-dlg-q{width:min(320px,40vw)}
+.lka-list{display:block;columns:3 380px;column-gap:24px}
+.lka{display:flex;align-items:center;gap:10px;padding:7px 6px;break-inside:avoid;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
+.lka:focus-visible{background:var(--accent-tint);outline:0}@media (hover:hover){.lka:hover{background:var(--accent-tint);outline:0}}
+.lka .lk-ic{width:30px;height:30px;border-radius:6px}.lka .lk-ic img{width:20px;height:20px}.lka .lk-ic.letter{font-size:14px}
+.lka-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.lka-tx b{font:600 15px/1.3 var(--font)}.lka-tx small{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lka-where{flex:none;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.lka[hidden]{display:none}
+
+@media (max-width:720px){
+  .lk-top{flex-wrap:wrap;column-gap:8px}
+  .lk-top .brand span{display:none}
+  .lk-top #plannerbtn{display:none}.lk-top .lk-today{min-width:0}   /* phones: Planner lives on the front page */
+  .lk-lib header .meta{display:none}.lk-lib header [data-add]{margin-left:auto}
+  .lk-search{order:5;flex:1 1 100%}
+  .lk-search input{font-size:16px}
+  .lk-group{flex-basis:100%}
+  .lk-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .lk{gap:10px;padding:8px 10px}
+  .lk-ic{width:36px;height:36px}
+  .lk-ic img{width:24px;height:24px}
+  .lk-tx b{white-space:normal;font-size:15px}
+  .lk-tx small{display:none}
+  [data-tiles=tiles] .lk-groups{--unit:130px}
+[data-tiles=tiles] .lk-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  [data-tiles=tiles] .lk{min-height:64px;padding:10px;gap:10px}
+  [data-tiles=tiles] .lk-ic{width:40px;height:40px}
+  [data-tiles=tiles] .lk-ic img{width:28px;height:28px}
+  [data-tiles=tiles] .lk-tx b{font-size:16px}
+  [data-tiles=ports] .lk-groups{--unit:128px}
+[data-tiles=ports] .lk-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  [data-tiles=ports] .lk-ic{width:58px;height:58px}
+  [data-tiles=ports] .lk-ic img{width:32px;height:32px}
+  [data-tiles=index] .lk-groups{grid-template-columns:minmax(0,1fr)}
+  .lk-bar{padding:8px 10px}.lk-bar .hint{display:none}.lk-bar>b{display:none}.lk-bar .spacer{display:none}
+  .lk-bar .btn{flex:1 1 auto;padding:8px 8px}
+  dialog.lk-dlg,dialog.lk-lib,dialog.lk-dlg#lkall{width:calc(100vw - 16px);max-width:none;max-height:calc(100dvh - 16px)}
+  .lk-dlg-body{padding:12px}
+  .ed-cols{grid-template-columns:minmax(0,1fr)}.ed-sec{padding:10px 12px 12px}
+  .lk-tab{font-size:16px;padding:9px 14px 10px}
+  .lk-menuwrap{position:static;flex:1 1 auto}.lk-menuwrap>.btn{width:100%}
+  .lk-menu{left:8px;right:8px;width:auto;top:calc(100% + 4px);max-height:70dvh}
+  .mn-looks button{padding:9px 4px}
+  .lib-t thead{display:none}
+  .lib-t tr{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .lib-t td{border:0;padding:0;width:auto!important}
+  .lib-t td:first-child,.lib-t td.lib-w{grid-column:1/-1}
+  .lk-dlg .lib-w label{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px}
+  .lk-dlg .lib-w label span{display:block;margin:0;font:500 13px var(--font);color:var(--muted)}
+  .lk-dlg .lib-tg span{display:inline;margin:0;font-weight:500;font-size:13px;color:var(--muted)}
+  .lka-list{columns:1}
+  #lktoast{bottom:84px}
+  .lk-tabs{bottom:12px}
+  #lkmain{padding-bottom:72px}
+}
+@media (max-width:400px){#lkallbtn span{display:none}}   /* narrow phones: "All", so the header buttons stay on one row */
+
+/* ---------- P2c (2026-11-17): Visible/Hidden, categories on the page, templates, arranging ---------- */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lk-d{display:none}
+/* edit-mode-only parts of the page */
+.lk-act,.lk-gtools,.lk-addcat,.lk-offgroup,.lk-group.is-empty{display:none}
+.editing .lk-group.is-empty{display:flex}
+.editing .lk-gtools{display:inline-flex;gap:2px;margin-left:6px}
+.lk-gtools .ib{width:26px;height:26px;font-size:16px}
+.editing .lk-group:not(.lk-offgroup)>header{cursor:grab}
+.editing .lk-group:not(.lk-offgroup)>header h2{cursor:text;border-bottom:1px dashed transparent}
+@media (hover:hover){.editing .lk-group:not(.lk-offgroup)>header h2:hover{border-bottom-color:var(--accent)}}
+.lk-gempty{margin:0;padding:18px 8px;text-align:center;font-size:13px;color:var(--dim);border:1px dashed var(--line2);border-radius:8px}
+.editing .lk-addcat{display:flex;align-items:center;justify-content:center;flex:0 0 200px;min-height:64px;align-self:flex-start;font:600 14px var(--font);color:var(--muted);
+  background:rgba(8,18,28,.55);border:1px dashed var(--line2);border-radius:10px;cursor:pointer}
+@media (hover:hover){.editing .lk-addcat:hover{color:var(--text);border-color:var(--accent)}}
+input.lk-inline{font:700 16px var(--font-display);color:var(--text);background:var(--bg2);border:1px solid var(--accent);border-radius:6px;padding:4px 8px;min-width:0;width:min(260px,100%)}
+.lk-groups>input.lk-inline{flex:1 1 180px;align-self:center;width:auto}
+/* Hide / Show on each link (always visible in edit mode, so touch can reach it) */
+.editing .lk-act{display:block;position:absolute;top:5px;right:5px;z-index:2;font:600 11px/1 var(--font);letter-spacing:.02em;padding:5px 8px;border-radius:999px;
+  color:var(--text);background:rgba(6,14,22,.82);border:1px solid var(--line2);cursor:pointer}
+@media (hover:hover){.editing .lk-act:hover{border-color:var(--accent);color:var(--accent)}}
+[data-tiles=ports] .editing .lk-act,.editing [data-tiles=ports] .lk-act{top:0;right:4px}
+/* the Hidden tray: compact chips under the page, whatever the look */
+.editing .lk-offgroup{display:flex;flex:1 1 100%;opacity:.92}
+.editing .lk-offgroup>header h2::before{content:"👁 ";filter:grayscale(1) opacity(.7)}
+#lkmain .lk-offgroup .lk-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#lkmain .lk-offgroup .lk{flex:0 0 auto;flex-direction:row;width:auto;min-height:0;max-width:260px;padding:6px 64px 6px 8px;gap:8px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:8px;box-shadow:none;text-align:left}
+#lkmain .lk-offgroup .lk-ic{width:28px;height:28px;border-radius:6px;background:var(--c)}
+#lkmain .lk-offgroup .lk-ic img{width:20px;height:20px}
+#lkmain .lk-offgroup .lk-tx b{font:600 13px/1.2 var(--font);color:var(--text);text-shadow:none;display:block;white-space:nowrap}
+#lkmain .lk-offgroup .lk-tx small,#lkmain .lk-offgroup .lk-d,#lkmain .lk-offgroup .lk-tags{display:none}
+#lkmain .lk-offgroup .lk-act{top:50%;transform:translateY(-50%);right:6px;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+/* the default page's tab carries a star in edit mode */
+.editing .lk-tab[data-default]::after{content:" ★";color:var(--accent);font-size:.8em}
+/* arranging */
+.lk-ghost{position:fixed;z-index:100;pointer-events:none;margin:0;opacity:.95;transform:rotate(1.5deg) scale(1.03);
+  box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 0 2px var(--accent)!important;transition:none!important}
+.lk-gghost{font:700 16px var(--font-display);color:var(--text);background:var(--panel2);border:1px solid var(--accent);border-radius:999px;padding:8px 16px}
+.lk-placeholder{opacity:.28;outline:2px dashed var(--accent)!important;outline-offset:2px}
+.lk-placeholder *{visibility:hidden}
+.lk-swap{outline:3px solid var(--accent)!important;outline-offset:3px;box-shadow:0 0 0 8px var(--accent-tint)!important}
+.lk-swap::before{content:"⇄ swap";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font:700 12px var(--font);color:var(--gold-ink);
+  background:var(--accent);padding:4px 10px;border-radius:999px;pointer-events:none}
+.lk-lifted{outline:3px solid var(--accent)!important;outline-offset:3px;box-shadow:0 10px 26px rgba(0,0,0,.45)!important;z-index:5}
+body.lk-dragging,body.lk-dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+@media (hover:hover){body.lk-dragging .lk:hover{outline-style:dashed}}
+.editing .lk-tab[data-page]{touch-action:manipulation}
+/* Cards show each link's description (the owner: "Cards and Tiles look pretty similar"); Tiles stay as they were (the owner,
+   2026-11-17: "you can put tiles back how it was") */
+[data-tiles=cards] .lk-tx:has(.lk-d) small{display:none}
+[data-tiles=cards] .lk-d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.35;color:var(--muted)}
+[data-tiles=cards] .lk{background:var(--panel2);border-color:var(--line)}
+@media (min-width:721px){
+  [data-tiles=cards] .lk-flat .lk{align-items:center}
+}
+/* Start page: a big search, the favourites under it */
+.lk-start{display:flex;flex-direction:column;align-items:center;gap:34px;width:100%}
+.lk-bigsearch{display:flex;align-items:center;gap:12px;width:min(720px,100%);box-sizing:border-box;height:62px;padding:0 22px;border-radius:999px;
+  background:rgba(8,18,28,.86);border:1px solid var(--line2);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.lk-bigsearch:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-tint),0 12px 30px rgba(0,0,0,.35)}
+.lk-bigsearch span{font-size:24px;color:var(--dim)}
+.lk-bigq{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:500 20px var(--font)}
+.lk-bigq::placeholder{color:var(--dim)}
+.lk-start .lk-flat{max-width:1200px}
+/* Directory: letters, every link with its description */
+.lk-dir{columns:3 420px;column-gap:28px;width:100%;max-width:1600px;margin:0 auto;padding:14px 20px;box-sizing:border-box;
+  background:var(--sec);border:1px solid var(--line);border-radius:10px}
+.lk-letter{break-inside:avoid;margin:0 0 14px}
+.lk-letter h3{margin:0 0 4px;font:800 22px/1 var(--font-display);color:var(--accent)}
+#lkmain .lk-dir .lk-grid{display:flex;flex-direction:column;gap:0}
+#lkmain .lk-dir .lk{flex:none;min-height:0;padding:8px 6px;gap:12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;flex-direction:row;align-items:center}
+#lkmain .lk-dir .lk-ic{width:34px;height:34px;border-radius:8px;background:var(--c)}
+#lkmain .lk-dir .lk-ic img{width:22px;height:22px}
+#lkmain .lk-dir .lk-tx b{font:600 15px/1.3 var(--font);color:var(--text);text-shadow:none;white-space:nowrap}
+#lkmain .lk-dir .lk-tx small{display:block}
+#lkmain .lk-dir .lk-d{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lkmain .lk-dir .lk-tx:has(.lk-d) small{display:none}
+#lkmain .lk-dir .lk-tags{display:none}
+/* the editor's "Where it shows": a checklist of pages, the ticked ones highlighted */
+.ed-places{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;overscroll-behavior:contain;padding:2px}
+.ed-pg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg2)}
+.ed-pg.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg2))}
+.ed-pgl{display:flex;align-items:center;gap:10px;flex:1 1 200px;min-width:0;cursor:pointer}
+.ed-pgl input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.ed-pgl span{display:flex;flex-direction:column;min-width:0}
+.ed-pgl b{font-size:14px}.ed-pgl small{font-size:12px;color:var(--dim)}
+.ed-pg:not(.on) .ed-pgl b{color:var(--muted)}
+.ed-pgo{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+.ed-pg:not(.on) .ed-pgo{display:none}
+.ed-pgo label{display:flex;align-items:center;gap:6px;font:600 12px var(--font);color:var(--muted)}
+.ed-pgo select{max-width:220px}
+.ed-pgo input[hidden]{display:none}
+.lib-w.off select{color:var(--dim)}
+/* Page settings additions */
+.mn-check{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}.mn-check small{color:var(--dim);font-size:12px}
+.mn-check input{accent-color:var(--accent);width:16px;height:16px}
+.mn-cats[hidden]{display:none}
+.mn-catlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.mn-catlist li{display:flex;align-items:center;gap:4px}
+.mn-catlist li.dim{color:var(--dim);font-size:13px}
+.mn-catlist input,.mn-addcat input{flex:1;min-width:0;box-sizing:border-box;background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:var(--r-control);padding:5px 8px;font:500 13px var(--font)}
+.mn-catlist input:focus,.mn-addcat input:focus{outline:0;border-color:var(--accent)}
+.mn-catlist .mn-n{min-width:22px;text-align:right;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.mn-catlist .ib{width:26px;height:26px}
+.mn-addcat{display:flex;gap:6px}
+.mn-tpls button{font-size:11.5px}
+/* ＋ Page: opens above the tab strip */
+.lk-newmenu{position:fixed;left:50%;right:auto;top:auto;bottom:96px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));z-index:45;gap:12px;padding:14px 16px}
+.lk-newmenu h3{font-size:12px}
+.np-tpls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.np-tpls button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;
+  background:var(--bg2);border:1px solid var(--line2);color:var(--text);font:inherit}
+.np-tpls button b{font:700 15px var(--font-display)}.np-tpls button small{font-size:12px;color:var(--muted);line-height:1.35}
+.np-tpls button[aria-checked=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg2));box-shadow:0 0 0 2px var(--accent-tint)}
+.lk-newmenu input[name=npname],.lk-newmenu select{width:100%;box-sizing:border-box;background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:var(--r-control);padding:6px 8px;font:500 14px var(--font)}
+.np-start[hidden]{display:none}
+.np-foot{display:flex;justify-content:flex-end;gap:8px}
+.lk-tabs [data-newpage][aria-expanded=true]{border-color:var(--accent);color:var(--text)}
+@media (max-width:720px){
+  .np-tpls{grid-template-columns:minmax(0,1fr)}
+  .lk-newmenu{bottom:76px;max-height:calc(100dvh - 140px)}
+  .editing .lk-act{padding:7px 9px}
+  .lk-bigsearch{height:52px}.lk-bigq{font-size:17px}
+  .lk-dir{padding:8px 12px}
+}
+/* rows (Directory, the Index look): Hide sits at the row's end instead of over the address */
+.editing #lkmain .lk-dir .lk-act,.editing #lkmain [data-tiles=index] .lk-act{position:static;transform:none;flex:none;margin-left:8px}
+/* a Start page's favourites sit straight on the scene, under the search */
+#lkmain .lk-start .lk-flat{background:none;border:0;padding:0;width:auto}
+.lk-dlg .ed-pgl>span{display:flex;flex-direction:column;margin:0;gap:1px}
+.lk-dlg .ed-pgl>span>b{font:600 14px var(--font);color:var(--text)}
+.ed-sec h3 small{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
+@media (max-width:720px){
+  /* phones: the tabs stay one row and scroll sideways; links keep room for their Hide button */
+  .lk-tabs{flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 24px);scrollbar-width:none}
+  .lk-tabs::-webkit-scrollbar{display:none}
+  .lk-tab{flex:none;padding:9px 14px 10px;font-size:16px}
+  .editing #lkmain .lk-flat .lk,.editing #lkmain .lk-group:not(.lk-offgroup) .lk{padding-right:52px}
+  [data-tiles=ports].lk-pg .lk-flat .lk,[data-tiles=ports] .lk-group:not(.lk-offgroup) .lk{padding-right:4px!important}
+  .editing .lk-act{padding:6px 7px;font-size:10.5px;top:4px;right:4px}
+}
+/* the Categories page as a block grid (the owner, 2026-11-17: "more open-block like… full size by default… moving stuff
+   around and for the categories resizing it and adapting the icons like from a 4x2 to 2x4"): 12 columns, rows that
+   share the screen's height (links.js sets --rowh), each category a block placed by its x, y, w, h; the links inside
+   reflow to the block's width and scroll inside it when it's too short. Phones stack the blocks in reading order. */
+.lk-blocks{width:100%}
+@media (min-width:721px){
+  .lk-blocks{position:relative;display:grid;grid-template-columns:repeat(var(--cols,24),minmax(0,1fr));grid-template-rows:repeat(var(--rows,12),var(--rowh,58px));gap:12px}
+  .lk-blocks>.lk-group{position:relative;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;margin:0}
+  .lk-blocks>.lk-group>.body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;justify-content:center}
+  .lk-blocks>.lk-group>.body>.lk-grid{align-content:center}
+  .editing .lk-blocks{background-image:linear-gradient(to right,rgba(150,200,230,.10) 1px,transparent 1px),linear-gradient(to bottom,rgba(150,200,230,.10) 1px,transparent 1px);
+    background-size:var(--cw,8.33%) var(--rh,142px);background-position:-1px -1px;outline:1px dashed rgba(150,200,230,.18);outline-offset:6px;border-radius:4px}
+  .editing .lk-blocks>.lk-group>header{touch-action:none}
+  .lk-rs{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:nwse-resize;touch-action:none;z-index:3;display:none}
+  .editing .lk-rs{display:block}
+  .lk-rs::after{content:"";position:absolute;right:5px;bottom:5px;width:12px;height:12px;border-right:3px solid var(--accent);border-bottom:3px solid var(--accent);border-radius:0 0 4px 0;opacity:.8}
+  @media (hover:hover){.lk-rs:hover::after{opacity:1}}
+  .lk-moving{z-index:6;box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 2px var(--accent)!important;opacity:.96}
+  .lk-blocks .lk-group.lk-moving>header{cursor:grabbing}
+  .lk-sizetag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;font:700 13px var(--font);color:var(--gold-ink);background:var(--accent);
+    padding:4px 10px;border-radius:999px;pointer-events:none}
+}
+@media (max-width:720px){
+  .lk-blocks{display:flex;flex-direction:column;gap:12px}
+  .lk-blocks>.lk-group{grid-column:auto!important;grid-row:auto!important}
+}
+.mn-catlist .mn-size{display:flex;gap:2px;align-items:center;font-size:11px;color:var(--dim)}
+.mn-catlist select{background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:var(--r-control);font:500 12px var(--font);padding:3px 2px}
+@media (min-width:721px){
+  /* links.js sets --k (the page's link size) and --cell (each link's width, per block): links share the block's width */
+  #lkmain .lk-blocks .lk-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:flex-start;max-width:100%;margin:0 auto;flex:none}
+  #lkmain .lk-blocks .lk-grid>.lk{zoom:var(--k,1);flex:none;width:var(--cell,220px);max-width:none}
+  #lkmain [data-tiles=index] .lk-blocks .lk-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;width:100%!important}
+  #lkmain [data-tiles=index] .lk-blocks .lk-grid>.lk{zoom:1;width:auto}
+  .lk-blocks>.lk-group>.body{justify-content:flex-start;padding:12px}
+  [data-tiles=index] .lk-blocks>.lk-group>.body{padding:4px 12px 8px}
+  /* resizing: the right edge, the bottom edge and the corner */
+  .editing .lk-rs{display:block}
+  .lk-rs[data-ax=e]{top:46px;bottom:28px;right:0;width:10px;height:auto;cursor:ew-resize}
+  .lk-rs[data-ax=s]{left:12px;right:28px;bottom:0;height:10px;width:auto;cursor:ns-resize}
+  .lk-rs[data-ax=e]::after,.lk-rs[data-ax=s]::after{content:none}
+  @media (hover:hover){.lk-rs[data-ax=e]:hover,.lk-rs[data-ax=s]:hover{background:color-mix(in srgb,var(--accent) 35%,transparent)}}
+  .lk-rs[data-ax=se]{width:34px;height:34px}
+  .lk-rs[data-ax=se]::after{right:6px;bottom:6px;width:14px;height:14px}
+}
+/* the toast never blocks what's under it, only its Undo button takes clicks */
+#lktoast.on{pointer-events:none}#lktoast.on button{pointer-events:auto}
+
+/* ---------- Today's look on this page (the owner, 2026-11-17: "go back to the more square with top highlights and such
+   theming of the Today page, it's looking too much like Heimdall now"). Square corners from the theme (3 px), panels
+   with the mint top line, link cards like the feed's cards with their own colour as the top line, small uppercase
+   labels. This replaces the rounder corners asked for earlier the same day. ---------- */
+.lk-pg .lk,.lk-tab,.lk-pg .lk-group,.lk-pg .lk-flat,.lk-pg .lk-group>header,.lk-drop,.lk-hit,.lk-drop .lk-web,.lk-web,.lk-bigsearch,.lk-dir,
+.lk-gempty,.editing .lk-addcat,.editing .lk-act,.lk-gghost,.lk-swap::before,.lk-sizetag,.ed-pg,.np-tpls button,input.lk-inline,
+.lk-newmenu,#lkmain .lk-offgroup .lk{border-radius:var(--r-card)}
+.lk-pg .lk-group>header{border-radius:var(--r-panel) var(--r-panel) 0 0}
+.lk-ic,.lk-hit .lk-ic,[data-tiles=tiles] .lk-ic,#lkmain .lk-offgroup .lk-ic,#lkmain .lk-dir .lk-ic,[data-tiles=index] .lk-ic,.lka .lk-ic{border-radius:var(--r-card)}
+@media (min-width:721px){[data-tiles=cards] .lk-flat .lk-ic,[data-tiles=tiles] .lk-flat .lk-ic{border-radius:var(--r-card)}}
+/* the tab strip: a small panel, mint line on top */
+.lk-tabs{border-radius:var(--r-panel);background:rgba(16,33,47,.94);border:1px solid var(--line);border-top:2px solid color-mix(in srgb,var(--accent) 70%,var(--text));padding:5px}
+.lk-tabs .lk-tab{border:1px solid transparent;border-radius:var(--r-control);background:none}
+@media (hover:hover){.lk-tabs .lk-tab:hover{border-color:var(--line2);background:rgba(255,255,255,.03)}}
+.lk-tabs .lk-tab[aria-selected=true]{background:var(--panel2);border-color:var(--line2);box-shadow:inset 0 2px 0 var(--accent)}
+/* link cards (Cards, the default look): the feed's card, the app's own colour as a top line */
+[data-tiles=cards] .lk{background:var(--panel2);border:1px solid var(--line);border-top:2px solid color-mix(in srgb,var(--c) 60%,var(--text) 25%);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+[data-tiles=cards] .lk.sel{border-color:var(--accent);border-top-color:var(--accent)}@media (hover:hover){[data-tiles=cards] .lk:hover{border-color:var(--accent);border-top-color:var(--accent)}}
+/* the first tag leads the address line in the app's colour, like the feed's "TECH · The Verge" */
+[data-tiles=cards] .lk-tx small[data-tag]::before{content:attr(data-tag) "  ·  ";font-weight:700;font-size:.92em;letter-spacing:.06em;text-transform:uppercase;
+  color:color-mix(in srgb,var(--c) 40%,var(--text))}
+[data-tiles=cards] .lk-tags{display:none}
+/* Tiles keep their colour fill (the owner asked for them as they were); they get the same square corners and a top line */
+[data-tiles=tiles] .lk{border-top:2px solid color-mix(in srgb,var(--c) 40%,#fff 35%)}
+/* Hide / Show: the theme's small square button */
+.editing .lk-act{font:600 10.5px/1 var(--font);text-transform:uppercase;letter-spacing:.05em;padding:4px 6px;background:var(--bg2);border-color:var(--line2)}
+/* the search dropdown, the Start page box and the menus follow the panels: square, mint line on top */
+.lk-drop{border-top:2px solid color-mix(in srgb,var(--accent) 70%,var(--text));border-radius:var(--r-card)}
+.lk-bigsearch{border-top:2px solid color-mix(in srgb,var(--accent) 70%,var(--text))}
+.lk-newmenu{border-top:2px solid var(--accent)}
+.lk-group>header .meta{text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--dim)}
+
+/* ---------- polish (the owner, 2026-11-17: "it just seems unpolished"), and the Hidden tray's Show all / Select ---------- */
+/* Hide / Show sit on the link's top edge, not over its name; with a mouse they appear on hover (touch: always) */
+.editing .lk-pg .lk:not(.lk-offgroup .lk) .lk-act{top:-9px;right:8px;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.editing #lkmain .lk-dir .lk-act,.editing #lkmain [data-tiles=index] .lk-act{top:auto}
+@media (hover:hover) and (pointer:fine){
+  .editing .lk-pg .lk:not(.lk-offgroup .lk) .lk-act{opacity:0;transition:opacity .12s}
+  .editing .lk-pg .lk:hover .lk-act,.editing .lk-pg .lk:focus-visible .lk-act,.editing .lk-pg .lk:focus-within .lk-act{opacity:1}
+}
+@media (max-width:720px){.editing #lkmain .lk-flat .lk,.editing #lkmain .lk-group:not(.lk-offgroup) .lk{padding-right:10px}}
+.lk-blocks .lk-grid{padding-top:4px}
+/* the tray's header buttons */
+.lk-trayact{display:none;gap:6px;margin-left:10px}
+.editing .lk-trayact{display:inline-flex}
+.lk-trayact [hidden]{display:none}
+.lk-offgroup.picking .lk{cursor:pointer}
+.lk-offgroup.picking .lk-act{display:none!important}
+#lkmain .lk-offgroup.picking .lk{padding-right:10px}
+#lkmain .lk-offgroup .lk.picked{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--panel2));box-shadow:inset 0 2px 0 var(--accent)}
+#lkmain .lk-offgroup .lk.picked .lk-tx b::before{content:"✓ ";color:var(--accent)}
+/* the empty-page note: centred, and it says the right thing in and out of edit mode */
+.lk-empty{align-self:center;text-align:center}
+.lk-empty .lk-ined{display:none}.editing .lk-empty .lk-ined{display:inline}.editing .lk-empty .lk-noedit{display:none}
+.mn-sizes-row[hidden]{display:none}
+/* compact blocks (narrower than one link): icon over name, no address */
+@media (min-width:721px){
+  #lkmain .lk-blocks .lk-compact .lk{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:6px;padding:10px 6px;min-height:0}
+  #lkmain .lk-blocks .lk-compact .lk-tx{align-items:center;max-width:100%}
+  #lkmain .lk-blocks .lk-compact .lk-tx b{font-size:13px;white-space:normal;-webkit-line-clamp:2}
+  #lkmain .lk-blocks .lk-compact .lk-tx small,#lkmain .lk-blocks .lk-compact .lk-d{display:none}
+  #lkmain .lk-blocks .lk-compact .lk-ic{width:40px;height:40px}
+  #lkmain .lk-blocks .lk-compact .lk-ic img{width:26px;height:26px}
+  /* a narrow block drops its count before its name wraps */
+  .lk-blocks>.lk-group{container-type:inline-size}
+  .lk-blocks>.lk-group>header h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .lk-blocks>.lk-group>.body.lk-more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 46px),transparent)}
+}
+@container (max-width:240px){.lk-group>header .meta,.lk-group>header .lk-gtools [data-gmove]{display:none}}
+/* Tiles: the name only (no address line under it), and only as tall as the icon needs (the owner, 2026-11-17: "what do you
+   think of tiles not having the line below the label and the height being closer to the image/icon height") */
+[data-tiles=tiles] .lk{min-height:0;padding:12px 14px;gap:14px;align-items:center}
+[data-tiles=tiles] .lk-tx small,[data-tiles=tiles] .lk-d{display:none}
+[data-tiles=tiles] .lk-tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15}
+@media (min-width:721px){
+  #lkmain [data-tiles=tiles] .lk-flat .lk{min-height:0;padding:14px 18px}
+  #lkmain [data-tiles=tiles] .lk-flat .lk-ic{width:58px;height:58px}
+  #lkmain [data-tiles=tiles] .lk-flat .lk-ic img{width:40px;height:40px}
+}
+/* the Start page: shortcuts like a browser's new-tab page. Small, one size whatever the look, centred rows of up to
+   six under the search, names never cut mid-word (the owner: "not a fan of how cards/tiles look on the start page") */
+@media (min-width:721px){
+  #lkmain .lk-start .lk-flat{max-width:1160px;margin:0 auto}
+  #lkmain .lk-start .lk-flat .lk-grid{--gap:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:none}
+  #lkmain .lk-start .lk-flat .lk{flex:0 0 178px;min-height:0;padding:10px 12px;gap:11px}
+  #lkmain .lk-start .lk-flat .lk-ic{width:40px;height:40px}
+  #lkmain .lk-start .lk-flat .lk-ic img{width:27px;height:27px}
+  #lkmain .lk-start .lk-flat .lk-ic.letter{font-size:18px}
+  #lkmain .lk-start .lk-flat .lk-tx b{font-size:15px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:normal;word-break:normal}
+  #lkmain .lk-start .lk-flat .lk-tx small,#lkmain .lk-start .lk-flat .lk-d,#lkmain .lk-start .lk-flat .lk-tags{display:none}
+  #lkmain [data-tiles=ports] .lk-start .lk-flat .lk,#lkmain .lk-start [data-tiles=ports] .lk{flex-basis:112px;padding:6px 2px}
+  #lkmain [data-tiles=ports] .lk-start .lk-flat .lk-ic{width:64px;height:64px}
+  #lkmain [data-tiles=ports] .lk-start .lk-flat .lk-ic img{width:36px;height:36px}
+  #lkmain [data-tiles=ports] .lk-start .lk-flat .lk-tx b{font:600 13px/1.25 var(--font)}
+  #lkmain [data-tiles=index] .lk-start .lk-flat .lk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+  #lkmain [data-tiles=index] .lk-start .lk-flat .lk{flex:none;padding:8px 6px}
+}
+
+/* ---------- heights follow the links (2026-11-17) ---------- */
+@media (min-width:721px){
+  .lk-blocks{grid-template-rows:repeat(var(--rows,1),12px)!important;row-gap:0!important;column-gap:12px;align-items:stretch}
+  .lk-blocks>.lk-group{margin-bottom:12px;overflow:visible}
+  .lk-blocks>.lk-group>.body{overflow:visible;flex:none;padding:12px}
+  .lk-blocks:not(.lk-fitted){visibility:hidden}
+  .lk-blocks .lk-grid{padding-top:0}
+  .editing .lk-blocks{background-size:var(--cw,4.17%) 48px}
+  .lk-rs[data-ax=se]::after{border-bottom:0;height:18px;width:3px;bottom:auto;top:50%;transform:translateY(-50%);right:3px;border-radius:2px;background:var(--accent);border-right:0}
+  .lk-rs[data-ax=se]{top:46px;bottom:6px;height:auto;width:16px;cursor:ew-resize;right:0}
+  .lk-rs[data-ax=e]{display:none!important}
+}
+/* Tiles: thin, about as tall as the icon (the owner: "thin like the height of the icons… not much border at the top and
+   bottom of the icons"); the name only */
+[data-tiles=tiles] .lk{padding:6px 14px 6px 6px;gap:12px}
+[data-tiles=tiles] .lk-ic{width:44px;height:44px}
+[data-tiles=tiles] .lk-ic img{width:30px;height:30px}
+[data-tiles=tiles] .lk-tx b{font-size:17px}
+@media (min-width:721px){
+  #lkmain [data-tiles=tiles] .lk-flat .lk{padding:7px 18px 7px 7px;gap:14px}
+  #lkmain [data-tiles=tiles] .lk-flat .lk-ic{width:54px;height:54px}
+  #lkmain [data-tiles=tiles] .lk-flat .lk-ic img{width:36px;height:36px}
+}
+/* the Start page: roomier shortcuts, a clear gap under the search. Cards show the address (that's what Cards are),
+   Tiles are thin and name-only, Portholes are round icons, Index is rows (the owner: "too small and cramped") */
+@media (min-width:721px){
+  .lk-start{gap:48px}
+  #lkmain .lk-start .lk-flat{max-width:1400px}
+  #lkmain .lk-start .lk-flat .lk-grid{gap:14px 16px}
+  #lkmain .lk-start .lk-flat .lk{flex:0 0 212px;padding:10px 14px 10px 10px;gap:12px}
+  #lkmain .lk-start .lk-flat .lk-ic{width:46px;height:46px}
+  #lkmain .lk-start .lk-flat .lk-ic img{width:30px;height:30px}
+  #lkmain .lk-start .lk-flat .lk-tx b{font-size:16px}
+  #lkmain [data-tiles=cards] .lk-start .lk-flat .lk-tx small{display:block;font-size:12px}
+  #lkmain [data-tiles=cards] .lk-start .lk-flat .lk{flex-basis:240px;padding:12px 14px}
+  #lkmain [data-tiles=tiles] .lk-start .lk-flat .lk{padding:6px 14px 6px 6px}
+  #lkmain [data-tiles=ports] .lk-start .lk-flat .lk{flex-basis:124px;padding:6px 2px}
+  #lkmain [data-tiles=ports] .lk-start .lk-flat .lk-ic{width:76px;height:76px}
+  #lkmain [data-tiles=ports] .lk-start .lk-flat .lk-ic img{width:42px;height:42px}
+  #lkmain [data-tiles=ports] .lk-start .lk-flat .lk-tx b{font:600 14px/1.25 var(--font)}
+}
+/* edit mode: the page sits at the top instead of centred in the height, so the grid doesn't shift under the pointer
+   while blocks move and the total height changes */
+@media (min-width:1100px) and (min-height:600px){.editing #lkmain::before,.editing #lkmain::after{flex:0 0 0}}
+
+/* ---------- square rows, heights you set (2026-11-17) ---------- */
+@media (min-width:721px){
+  .lk-blocks{grid-template-rows:repeat(var(--rows,1),var(--rowh,67px))!important;row-gap:12px!important;column-gap:12px}
+  .lk-blocks>.lk-group{margin-bottom:0}
+  .lk-blocks>.lk-group>.body{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .lk-blocks>.lk-group.lk-swap{outline:3px solid var(--accent);outline-offset:3px}
+  .editing .lk-blocks{background-size:var(--cw,4.17%) var(--rh,79px)}
+  .lk-rs[data-ax=e]{display:block!important;top:46px;bottom:20px;right:0;width:10px;height:auto;cursor:ew-resize}
+  .lk-rs[data-ax=s]{left:12px;right:24px;bottom:0;height:10px;width:auto;cursor:ns-resize}
+  .lk-rs[data-ax=se]{top:auto;bottom:0;right:0;width:24px;height:24px;cursor:nwse-resize}
+  .lk-rs[data-ax=se]::after{top:auto;bottom:5px;right:5px;width:12px;height:12px;transform:none;background:none;border-right:3px solid var(--accent);border-bottom:3px solid var(--accent);border-radius:0 0 3px 0}
+  #lkmain [data-tiles=cards] .lk-blocks .lk-grid>.lk{min-height:var(--lkh,auto)}
+}
+.lk-catmenu{z-index:70;position:fixed}
+.lk-catmenu .mn-row{grid-template-columns:64px minmax(0,1fr)}
+.lk-catmenu .mn-looks button{padding:6px 2px}
+/* Cards: roomier, a bit bigger, more personality (the owner: "I'd rather the cards get taller and make things a bit bigger") */
+[data-tiles=cards] .lk{padding:14px 16px;gap:14px}
+[data-tiles=cards] .lk-ic{width:48px;height:48px}
+[data-tiles=cards] .lk-ic img{width:32px;height:32px}
+[data-tiles=cards] .lk-tx{gap:4px}
+[data-tiles=cards] .lk-tx b{font-size:17px}
+[data-tiles=cards] .lk-tx small{font-size:12.5px}
+/* Tiles: the icon fills the whole left side, under the top line (the owner: "it looked like the card started with the icon
+   but the highlight at the top stayed over everything"); the name only */
+[data-tiles=tiles] .lk{padding:0 14px 0 0;gap:14px;align-items:stretch;min-height:52px;overflow:hidden}
+[data-tiles=tiles] .lk-ic{flex:none;width:auto;height:auto;min-height:52px;aspect-ratio:1;align-self:stretch;border-radius:0;background:rgba(0,0,0,.28);box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+[data-tiles=tiles] .lk-ic img{width:30px;height:30px}
+[data-tiles=tiles] .lk-tx{align-self:center}
+@media (min-width:721px){
+  #lkmain [data-tiles=tiles] .lk-flat .lk{padding:0 18px 0 0;min-height:64px}
+  #lkmain [data-tiles=tiles] .lk-flat .lk-ic{width:auto;height:auto;min-height:64px}
+  #lkmain [data-tiles=tiles] .lk-flat .lk-ic img{width:38px;height:38px}
+  #lkmain [data-tiles=tiles] .lk-start .lk-flat .lk{padding:0 14px 0 0;min-height:54px}
+  #lkmain [data-tiles=tiles] .lk-start .lk-flat .lk-ic{min-height:54px}
+  #lkmain .lk-blocks .lk-compact .lk{padding:10px 6px}
+  [data-tiles=tiles] .lk-blocks .lk-compact .lk-ic{aspect-ratio:auto;min-height:0;width:40px;height:40px;align-self:center;border-radius:var(--r-card)}
+}
+/* a link's width includes its padding and border: without this, two links "of half the width each" didn't fit side by
+   side and wrapped one per row (found 2026-11-17) */
+.lk,.lk-hit,.lka{box-sizing:border-box}
+
+/* rows on Grid and Start pages: a break is a zero-height full-width item; with breaks, the row gap moves onto the
+   links so a break doesn't add a second gap */
+.lk-br{flex:0 0 100%;height:0;margin:0;padding:0}
+#lkmain .lk-grid.lk-shaped{row-gap:0!important}
+#lkmain .lk-grid.lk-shaped>.lk{margin-bottom:var(--rg,12px)}
+.mn-shape-row[hidden],.mn-rowlist[hidden]{display:none}
+.mn-rowlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;max-height:180px;overflow:auto}
+.mn-rowlist li{display:grid;grid-template-columns:64px 28px 28px 28px;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.mn-rowlist b{text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
+.mn-rowlist .ib{width:26px;height:24px}
+
+/* ---------- the scene behind the links (the owner, 2026-11-20: "the water could use a mild blur and the icons could use
+   something to separate them from the background… a bit more space between [the search bar] and the icons") ---------- */
+/* a mild blur on the sea, on this page only (Today keeps it sharp); the layer is widened so the blur has no soft edge */
+body::before{filter:blur(1.2px);left:-8px;right:-8px;bottom:-8px}
+/* links straight on the scene (Grid and Start pages, every look) get a soft shadow under them; links inside panels
+   don't need one */
+@media (hover:hover){#lkmain .lk-flat .lk:not(:hover){box-shadow:0 6px 16px rgba(0,0,0,.34),0 1px 3px rgba(0,0,0,.3)}}
+#lkmain [data-tiles=ports] .lk-flat .lk{box-shadow:none!important}
+#lkmain [data-tiles=ports] .lk-flat .lk-ic{box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.35),inset 0 4px 10px rgba(0,0,0,.4)}
+#lkmain [data-tiles=ports] .lk-flat .lk-tx b{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.5)}
+#lkmain .lk-start .lk-bigsearch{box-shadow:0 12px 30px rgba(0,0,0,.4)}
+/* more room between the Start page's search and its links */
+@media (min-width:721px){.lk-start{gap:72px}}
+@media (max-width:720px){.lk-start{gap:36px}}
+
+/* the clouds a little less soft on this page than Today's (the owner, 2026-11-20: "the clouds could use just a bit less too");
+   the deck theme's cloud art with its blur 14 → 10. Other themes don't use --clouds. */
+html{--clouds:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='640' viewBox='0 0 1600 640' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='b' x='-10%25' y='-30%25' width='120%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='10'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23b)'%3E%3Cellipse cx='-106' cy='57' rx='47' ry='28' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='-29' cy='57' rx='59' ry='28' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='24' cy='54' rx='60' ry='35' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='107' cy='52' rx='72' ry='40' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='184' cy='49' rx='91' ry='46' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='266' cy='59' rx='47' ry='25' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='308' cy='61' rx='49' ry='20' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='110' cy='83' rx='231' ry='22' fill='%2315293d' fill-opacity='0.30'/%3E%3Cellipse cx='194' cy='107' rx='58' ry='29' fill='%23dce6ec' fill-opacity='0.34'/%3E%3Cellipse cx='281' cy='103' rx='67' ry='37' fill='%23dce6ec' fill-opacity='0.34'/%3E%3Cellipse cx='357' cy='101' rx='93' ry='43' fill='%23dce6ec' fill-opacity='0.34'/%3E%3Cellipse cx='414' cy='92' rx='143' ry='62' fill='%23dce6ec' fill-opacity='0.34'/%3E%3Cellipse cx='473' cy='93' rx='149' ry='60' fill='%23dce6ec' fill-opacity='0.34'/%3E%3Cellipse cx='566' cy='92' rx='107' ry='62' fill='%23dce6ec' fill-opacity='0.34'/%3E%3Cellipse cx='619' cy='99' rx='98' ry='47' fill='%23dce6ec' fill-opacity='0.34'/%3E%3Cellipse cx='669' cy='98' rx='104' ry='48' fill='%23dce6ec' fill-opacity='0.34'/%3E%3Cellipse cx='780' cy='106' rx='68' ry='31' fill='%23dce6ec' fill-opacity='0.34'/%3E%3Cellipse cx='834' cy='106' rx='80' ry='32' fill='%23dce6ec' fill-opacity='0.34'/%3E%3Cellipse cx='520' cy='136' rx='341' ry='29' fill='%2315293d' fill-opacity='0.34'/%3E%3Cellipse cx='789' cy='52' rx='42' ry='18' fill='%23dce6ec' fill-opacity='0.28'/%3E%3Cellipse cx='870' cy='49' rx='48' ry='25' fill='%23dce6ec' fill-opacity='0.28'/%3E%3Cellipse cx='934' cy='47' rx='61' ry='30' fill='%23dce6ec' fill-opacity='0.28'/%3E%3Cellipse cx='999' cy='42' rx='92' ry='39' fill='%23dce6ec' fill-opacity='0.28'/%3E%3Cellipse cx='1072' cy='43' rx='95' ry='38' fill='%23dce6ec' fill-opacity='0.28'/%3E%3Cellipse cx='1144' cy='44' rx='87' ry='35' fill='%23dce6ec' fill-opacity='0.28'/%3E%3Cellipse cx='1249' cy='47' rx='60' ry='30' fill='%23dce6ec' fill-opacity='0.28'/%3E%3Cellipse cx='1304' cy='47' rx='49' ry='28' fill='%23dce6ec' fill-opacity='0.28'/%3E%3Cellipse cx='1050' cy='73' rx='286' ry='22' fill='%2315293d' fill-opacity='0.28'/%3E%3Cellipse cx='1238' cy='128' rx='55' ry='26' fill='%23dce6ec' fill-opacity='0.32'/%3E%3Cellipse cx='1330' cy='125' rx='66' ry='33' fill='%23dce6ec' fill-opacity='0.32'/%3E%3Cellipse cx='1399' cy='116' rx='122' ry='53' fill='%23dce6ec' fill-opacity='0.32'/%3E%3Cellipse cx='1481' cy='113' rx='98' ry='59' fill='%23dce6ec' fill-opacity='0.32'/%3E%3Cellipse cx='1571' cy='115' rx='131' ry='55' fill='%23dce6ec' fill-opacity='0.32'/%3E%3Cellipse cx='1629' cy='128' rx='59' ry='26' fill='%23dce6ec' fill-opacity='0.32'/%3E%3Cellipse cx='1694' cy='130' rx='39' ry='22' fill='%23dce6ec' fill-opacity='0.32'/%3E%3Cellipse cx='1480' cy='154' rx='253' ry='26' fill='%2315293d' fill-opacity='0.30'/%3E%3Cellipse cx='13' cy='258' rx='46' ry='26' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='72' cy='257' rx='72' ry='29' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='165' cy='251' rx='84' ry='43' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='224' cy='242' rx='163' ry='63' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='298' cy='249' rx='79' ry='46' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='363' cy='249' rx='83' ry='47' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='419' cy='249' rx='80' ry='46' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='512' cy='259' rx='65' ry='25' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='596' cy='260' rx='45' ry='23' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='300' cy='284' rx='308' ry='26' fill='%2315293d' fill-opacity='0.30'/%3E%3Cellipse cx='441' cy='316' rx='75' ry='32' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='516' cy='308' rx='127' ry='49' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='611' cy='310' rx='103' ry='44' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='641' cy='307' rx='82' ry='50' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='695' cy='303' rx='137' ry='60' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='814' cy='294' rx='208' ry='81' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='879' cy='305' rx='101' ry='55' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='901' cy='306' rx='132' ry='53' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='1003' cy='307' rx='124' ry='52' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='1025' cy='307' rx='123' ry='52' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='1129' cy='317' rx='71' ry='30' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='1170' cy='313' rx='77' ry='38' fill='%23dce6ec' fill-opacity='0.30'/%3E%3Cellipse cx='820' cy='348' rx='396' ry='32' fill='%2315293d' fill-opacity='0.34'/%3E%3Cellipse cx='1086' cy='288' rx='48' ry='27' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='1149' cy='279' rx='110' ry='46' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='1224' cy='280' rx='101' ry='45' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='1307' cy='280' rx='73' ry='45' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='1407' cy='276' rx='134' ry='53' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='1459' cy='277' rx='94' ry='52' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='1525' cy='289' rx='54' ry='25' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='1600' cy='290' rx='54' ry='22' fill='%23dce6ec' fill-opacity='0.26'/%3E%3Cellipse cx='1350' cy='314' rx='286' ry='26' fill='%2315293d' fill-opacity='0.28'/%3E%3Cellipse cx='-114' cy='441' rx='49' ry='20' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='-36' cy='440' rx='50' ry='23' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='43' cy='432' rx='70' ry='39' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='103' cy='434' rx='72' ry='35' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='201' cy='439' rx='53' ry='25' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='272' cy='442' rx='36' ry='17' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='80' cy='461' rx='209' ry='19' fill='%2315293d' fill-opacity='0.26'/%3E%3Cellipse cx='330' cy='488' rx='57' ry='27' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='417' cy='487' rx='61' ry='30' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='493' cy='483' rx='88' ry='38' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='561' cy='479' rx='116' ry='46' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='645' cy='474' rx='106' ry='57' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='714' cy='479' rx='81' ry='47' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='770' cy='490' rx='41' ry='22' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='842' cy='489' rx='60' ry='24' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='600' cy='513' rx='286' ry='22' fill='%2315293d' fill-opacity='0.26'/%3E%3Cellipse cx='883' cy='460' rx='40' ry='23' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='985' cy='461' rx='50' ry='20' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='1028' cy='452' rx='99' ry='41' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='1084' cy='451' rx='82' ry='42' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='1152' cy='447' rx='84' ry='52' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='1236' cy='454' rx='70' ry='36' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='1306' cy='455' rx='83' ry='32' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='1381' cy='455' rx='62' ry='33' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='1411' cy='458' rx='46' ry='27' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='1496' cy='458' rx='51' ry='27' fill='%23dce6ec' fill-opacity='0.22'/%3E%3Cellipse cx='1200' cy='483' rx='330' ry='22' fill='%2315293d' fill-opacity='0.26'/%3E%3Cellipse cx='1402' cy='513' rx='37' ry='16' fill='%23dce6ec' fill-opacity='0.20'/%3E%3Cellipse cx='1460' cy='506' rx='61' ry='30' fill='%23dce6ec' fill-opacity='0.20'/%3E%3Cellipse cx='1520' cy='507' rx='69' ry='29' fill='%23dce6ec' fill-opacity='0.20'/%3E%3Cellipse cx='1580' cy='507' rx='70' ry='28' fill='%23dce6ec' fill-opacity='0.20'/%3E%3Cellipse cx='1649' cy='511' rx='51' ry='20' fill='%23dce6ec' fill-opacity='0.20'/%3E%3Cellipse cx='1704' cy='513' rx='29' ry='16' fill='%23dce6ec' fill-opacity='0.20'/%3E%3Cellipse cx='1560' cy='529' rx='165' ry='16' fill='%2315293d' fill-opacity='0.24'/%3E%3C/g%3E%3C/svg%3E")}
+/* phones: the Start page's links use the full width (the container shrank to one link, so one per row; found 2026-11-20) */
+@media (max-width:720px){#lkmain .lk-start .lk-flat{width:100%;align-self:stretch}}
+
+/* ---------- icons (the owner, 2026-11-20: "the icons could use a border too… an app and both an app decks could be a bit
+   bigger") ---------- */
+/* each link's own icon size (the editor's Icon size: 60 to 160%) */
+.lk-ic img,.ed-prev .lk-ic img{transform:scale(var(--is,1))}
+.lk-ic{overflow:hidden}
+/* a thin light edge and a dark outline around every icon box, so it holds its shape on any background */
+.lk-ic,.ed-prev .lk-ic,.lka .lk-ic,.lk-hit .lk-ic{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 1px rgba(0,0,0,.35)}
+#lkmain [data-tiles=ports] .lk-ic{box-shadow:inset 0 0 0 2px rgba(255,255,255,.16),0 0 0 1px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.4)}
+[data-tiles=tiles] .lk-ic{box-shadow:inset -1px 0 0 rgba(255,255,255,.1)}
+.ed-scale{display:grid;grid-template-columns:auto 1fr 44px;align-items:center;gap:10px;font:600 12px var(--font);color:var(--muted)}
+.ed-scale input{accent-color:var(--accent);width:100%}
+.ed-scale output{text-align:right;font-variant-numeric:tabular-nums;color:var(--text)}
+
+/* ---------- 2026-11-20, round 2 (the owner: "just a touch of the blur on the water… more space to the search bar… heavier
+   borders and some more distinctive dropshadows or backing to separate them from how bright the background is") ---------- */
+body::before{filter:blur(1.8px)}
+@media (min-width:721px){.lk-start{gap:96px}}
+@media (max-width:720px){.lk-start{gap:44px}}
+/* heavier borders on every icon box */
+.lk-ic,.ed-prev .lk-ic,.lka .lk-ic,.lk-hit .lk-ic{box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),0 0 0 2px rgba(4,10,16,.7)}
+#lkmain [data-tiles=ports] .lk-ic{box-shadow:inset 0 0 0 3px rgba(255,255,255,.24),0 0 0 3px rgba(4,10,16,.78),0 10px 24px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.5)}
+[data-tiles=tiles] .lk-ic{box-shadow:inset -2px 0 0 rgba(255,255,255,.14)}
+/* links straight on the scene: a firmer edge and a deeper shadow */
+@media (hover:hover){#lkmain .lk-flat .lk:not(:hover){box-shadow:0 0 0 1px rgba(4,10,16,.6),0 10px 26px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.4)}}
+@media (hover:hover){#lkmain [data-tiles=ports] .lk-flat .lk:not(:hover){box-shadow:none}}
+/* Portholes on the scene: a soft dark backing behind each name so it reads on bright clouds */
+#lkmain [data-tiles=ports] .lk-flat .lk-tx b{text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.75),0 0 16px rgba(0,0,0,.45)}
+
+/* ---------- 2026-11-20, rings (the owner: "I don't really see the borders… synchronize the color to coincide with the circle
+   but help separate it from the background"): each icon gets a ring in a lighter tint of its own colour, then a dark
+   edge outside it, then the drop shadow. ---------- */
+.lk-ic,.ed-prev .lk-ic,.lka .lk-ic,.lk-hit .lk-ic{
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 50%,#fff 32%),0 0 0 2px rgba(4,10,16,.8)}
+#lkmain [data-tiles=ports] .lk-ic{
+  box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--c) 45%,#fff 38%),inset 0 0 0 5px rgba(4,10,16,.35),
+    0 0 0 3px rgba(4,10,16,.85),0 10px 24px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.5)}
+#lkmain [data-tiles=ports] .lk.sel .lk-ic{
+  box-shadow:inset 0 0 0 4px var(--accent),0 0 0 3px rgba(4,10,16,.85),0 0 0 7px var(--accent-tint),0 10px 24px rgba(0,0,0,.6)}@media (hover:hover){#lkmain [data-tiles=ports] .lk:hover .lk-ic{
+  box-shadow:inset 0 0 0 4px var(--accent),0 0 0 3px rgba(4,10,16,.85),0 0 0 7px var(--accent-tint),0 10px 24px rgba(0,0,0,.6)}}
+[data-tiles=tiles] .lk-ic{box-shadow:inset -2px 0 0 color-mix(in srgb,var(--c) 50%,#fff 25%)}
+/* the same ring for Portholes on the open scene (the earlier, more specific .lk-flat rule was hiding it) */
+#lkmain [data-tiles=ports] .lk-flat .lk-ic{
+  box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--c) 45%,#fff 38%),inset 0 0 0 5px rgba(4,10,16,.35),
+    0 0 0 3px rgba(4,10,16,.85),0 10px 24px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.5)}
+#lkmain [data-tiles=ports] .lk-flat .lk.sel .lk-ic{
+  box-shadow:inset 0 0 0 4px var(--accent),0 0 0 3px rgba(4,10,16,.85),0 0 0 7px var(--accent-tint),0 10px 24px rgba(0,0,0,.6)}@media (hover:hover){#lkmain [data-tiles=ports] .lk-flat .lk:hover .lk-ic{
+  box-shadow:inset 0 0 0 4px var(--accent),0 0 0 3px rgba(4,10,16,.85),0 0 0 7px var(--accent-tint),0 10px 24px rgba(0,0,0,.6)}}
+/* the Start page's links sit a bit lower; the search stays where it is (a shift, not more gap, which would also
+   lift the search) (the owner: "move the icons all a bit down one more time… I like where the search bar is now") */
+@media (min-width:721px){#lkmain .lk-start>.lk-flat{position:relative;top:36px}}
+/* ---------- the rim IS the outline, a darker shiny shade of the icon's colour, like an enamel pin (the owner, 2026-11-20:
+   "the rings should be the outline not have their own… a darker kind of shiny color like pins"). The border is a
+   gradient: a light glint top-left, the deep shade, a second glint bottom-right. ---------- */
+.lk-ic,.ed-prev .lk-ic,.lka .lk-ic,.lk-hit .lk-ic,#lkmain [data-tiles=ports] .lk-ic,#lkmain [data-tiles=ports] .lk-flat .lk-ic{
+  box-sizing:border-box;border:2px solid transparent;
+  background:linear-gradient(var(--c),var(--c)) padding-box,
+    linear-gradient(140deg,color-mix(in srgb,var(--c) 45%,#fff 55%) 0%,color-mix(in srgb,var(--c) 55%,#000) 30%,
+      color-mix(in srgb,var(--c) 40%,#000) 62%,color-mix(in srgb,var(--c) 60%,#fff 30%) 88%,color-mix(in srgb,var(--c) 50%,#000) 100%) border-box;
+  box-shadow:0 2px 6px rgba(0,0,0,.45)}
+#lkmain [data-tiles=ports] .lk-ic,#lkmain [data-tiles=ports] .lk-flat .lk-ic{border-width:4px;box-shadow:0 10px 22px rgba(0,0,0,.55),0 3px 7px rgba(0,0,0,.45)}
+#lkmain [data-tiles=ports] .lk.sel .lk-ic,#lkmain [data-tiles=ports] .lk-flat .lk.sel .lk-ic{
+  background:linear-gradient(var(--c),var(--c)) padding-box,linear-gradient(var(--accent),var(--accent)) border-box;
+  box-shadow:0 0 0 4px var(--accent-tint),0 10px 22px rgba(0,0,0,.55)}@media (hover:hover){#lkmain [data-tiles=ports] .lk:hover .lk-ic,#lkmain [data-tiles=ports] .lk-flat .lk:hover .lk-ic{
+  background:linear-gradient(var(--c),var(--c)) padding-box,linear-gradient(var(--accent),var(--accent)) border-box;
+  box-shadow:0 0 0 4px var(--accent-tint),0 10px 22px rgba(0,0,0,.55)}}
+[data-tiles=tiles] .lk-ic{border:0;background:rgba(0,0,0,.28);box-shadow:inset -2px 0 0 color-mix(in srgb,var(--c) 50%,#000)}
+.lk-ic.letter{background:linear-gradient(var(--c),var(--c)) padding-box,linear-gradient(140deg,color-mix(in srgb,var(--c) 45%,#fff 55%),color-mix(in srgb,var(--c) 45%,#000) 50%) border-box}
+@media (min-width:721px){#lkmain .lk-start>.lk-flat{top:14px}}
+
+/* the Start page's gap comes from links.js (--sgap, matched to the space above the search); no extra shift */
+@media (min-width:721px){.lk-start{gap:var(--sgap,96px)}#lkmain .lk-start>.lk-flat{top:0}}
+
+/* Start page, three equal gaps (header → search → icons → tabs), sizes from links.js spaceStart() (the owner, 2026-11-20) */
+@media (min-width:1100px) and (min-height:600px){
+  #lkmain.lk-sfit::before{flex:0 0 var(--stop,0px)}
+  #lkmain.lk-sfit::after{flex:1 1 0}
+}
+/* pin rims: still a darker shade of the icon's own colour with the light glints (the shine), nudged a little toward a
+   silver feel, and the rim's two dark parts closer together; the step from rim to the coloured face stays (the owner, 2026-11-20:
+   "lean a bit more toward silver and bring the color difference a bit closer together", "color different for the two in
+   the border not between it and the inner circle", "don't make them silver I just meant a bit toward that feeling",
+   "you took away the shine completely too") */
+.lk-ic,.ed-prev .lk-ic,.lka .lk-ic,.lk-hit .lk-ic,#lkmain [data-tiles=ports] .lk-ic,#lkmain [data-tiles=ports] .lk-flat .lk-ic{
+  background:linear-gradient(var(--c),var(--c)) padding-box,
+    linear-gradient(140deg,color-mix(in srgb,var(--c) 42%,#f4f6f8) 0%,color-mix(in srgb,var(--c) 62%,#4f565e) 28%,
+      color-mix(in srgb,var(--c) 58%,#434950) 62%,color-mix(in srgb,var(--c) 50%,#e8ebee) 88%,color-mix(in srgb,var(--c) 60%,#4a5158) 100%) border-box}
+.lk-ic.letter{background:linear-gradient(var(--c),var(--c)) padding-box,linear-gradient(140deg,color-mix(in srgb,var(--c) 42%,#f4f6f8),color-mix(in srgb,var(--c) 60%,#474d55) 50%) border-box}
+/* a soft shade just inside the rim, so the rim reads as raised off the face (the owner, 2026-11-20: "shade the inside edge
+   just a little so it looks like it's popping out a bit from the circle") */
+.lk-ic,.ed-prev .lk-ic,.lka .lk-ic,.lk-hit .lk-ic{box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),inset 0 2px 4px rgba(0,0,0,.32),0 2px 6px rgba(0,0,0,.45)}
+#lkmain [data-tiles=ports] .lk-ic,#lkmain [data-tiles=ports] .lk-flat .lk-ic{box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),inset 0 3px 6px rgba(0,0,0,.34),inset 0 -1px 3px rgba(0,0,0,.18),0 10px 22px rgba(0,0,0,.55),0 3px 7px rgba(0,0,0,.45)}
+#lkmain [data-tiles=ports] .lk.sel .lk-ic,#lkmain [data-tiles=ports] .lk-flat .lk.sel .lk-ic{box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),inset 0 3px 6px rgba(0,0,0,.34),0 0 0 4px var(--accent-tint),0 10px 22px rgba(0,0,0,.55)}@media (hover:hover){#lkmain [data-tiles=ports] .lk:hover .lk-ic,#lkmain [data-tiles=ports] .lk-flat .lk:hover .lk-ic{box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),inset 0 3px 6px rgba(0,0,0,.34),0 0 0 4px var(--accent-tint),0 10px 22px rgba(0,0,0,.55)}}
+[data-tiles=tiles] .lk-ic{box-shadow:inset -2px 0 0 color-mix(in srgb,var(--c) 50%,#000)}
+/* edit mode keeps the page at the top, as before */
+@media (min-width:1100px) and (min-height:600px){.editing #lkmain.lk-sfit::before,.editing #lkmain.lk-sfit::after{flex:0 0 0}}
+/* names on the open scene: a dark halo held close to the letters plus a real drop shadow below (the owner, 2026-11-20:
+   "give the labels dropshadows too and just make them a little darker closer in") */
+#lkmain [data-tiles=ports] .lk-flat .lk-tx b{text-shadow:0 0 1px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8),0 2px 3px rgba(0,0,0,.85),0 3px 8px rgba(0,0,0,.5),0 0 14px rgba(0,0,0,.3)}
+/* the scene shade (set per page in Page settings; links.js fits the pool to the page's content).
+   Alphas scale with --dk, the Strength slider (40-160%) */
+.lk-dim{--dk:1;position:fixed;inset:0;z-index:-1;pointer-events:none}
+.lk-dim-on{transition:background .25s}
+.lk-dim[data-v=off]{display:none}
+.lk-dim[data-v=pool]{background:radial-gradient(ellipse var(--rx,880px) var(--ry,420px) at var(--cx,50%) var(--cy,55%),
+  rgba(5,14,24,calc(.58*var(--dk))),rgba(5,14,24,calc(.34*var(--dk))) 55%,rgba(5,14,24,0) 100%)}
+.lk-dim[data-v=vignette]{background:radial-gradient(ellipse 75% 70% at 50% 55%,rgba(5,14,24,calc(.45*var(--dk))),rgba(5,14,24,calc(.3*var(--dk))) 60%,rgba(5,14,24,calc(.12*var(--dk))) 100%)}
+.lk-dim[data-v=even]{background:rgba(6,16,30,calc(.38*var(--dk)))}
+.lk-dim[data-v=band]{background:linear-gradient(180deg,rgba(5,14,24,0) 6%,rgba(5,14,24,calc(.5*var(--dk))) 30%,rgba(5,14,24,calc(.5*var(--dk))) 78%,rgba(5,14,24,calc(.1*var(--dk))) 100%)}
+.mn-shadek-row input{flex:1;accent-color:var(--accent)}.mn-shadev{min-width:42px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.mn-shadek-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}.mn-shadek-row>span{flex:none}
+
+/* Page settings → Sky */
+.mn-range{display:flex;align-items:center;gap:10px}.mn-range>span{flex:none}.mn-range input{flex:1;accent-color:var(--accent)}
+.mn-range output{min-width:44px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.mn-skynote{display:block;color:var(--dim);margin-top:2px}
+/* the bottom-middle pop-outs: ☀ Sky left of the page tabs, ◐ Shade right of them (links-edit.js places them) */
+.lk-dockrow{position:fixed;z-index:41;display:flex;gap:6px}
+.lk-dockbtn{position:relative;width:38px;height:38px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+  color:var(--muted);background:rgba(16,33,47,.94);border:1px solid var(--line);border-top:2px solid color-mix(in srgb,var(--accent) 70%,var(--text));border-radius:var(--r-card);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.lk-dockbtn[aria-expanded=true]{color:var(--accent);border-color:var(--line2);border-top-color:var(--accent)}@media (hover:hover){.lk-dockbtn:hover{color:var(--accent);border-color:var(--line2);border-top-color:var(--accent)}}
+.lk-dockbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lk-pop{position:fixed;left:50%;bottom:var(--popb,90px);transform:translateX(-50%);z-index:62;width:min(380px,calc(100vw - 24px));box-sizing:border-box;padding:12px 14px 14px;
+  background:rgba(16,33,47,.97);border:1px solid var(--line2);border-top:2px solid var(--accent);border-radius:var(--r-card);box-shadow:0 18px 40px rgba(0,0,0,.5);
+  display:flex;flex-direction:column;gap:10px;color:var(--text);font:500 13px var(--font)}
+.lk-pop[hidden]{display:none}
+.lk-pop h3{margin:0;font:700 11px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lk-pop h3 small{margin-left:6px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--dim)}
+.lk-popseg{display:flex}.lk-popseg button{flex:1}
+.lk-poprow{display:flex;align-items:center;gap:10px}.lk-poprow>span{flex:0 0 64px;color:var(--muted)}
+.lk-poprow input{flex:1;accent-color:var(--accent)}.lk-poprow output{min-width:56px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.lk-popnote{color:var(--dim)}
+
+.lk-dockbtn[hidden]{display:none}
+.lk-dockhid b{position:absolute;top:-7px;right:-7px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--accent);
+  color:var(--gold-ink,#0f2131);font:700 10px/17px var(--font);text-align:center}
+.lk-dockhid b:empty{display:none}
+/* the Hidden list is now a pop-out above the row (it stays inside the page so its buttons keep working) */
+.editing .lk-offgroup{display:none}
+body.editing.lk-hidopen .lk-pg:not([hidden]) .lk-offgroup{display:flex;position:fixed;left:50%;bottom:var(--popb,90px);transform:translateX(-50%);z-index:62;
+  width:min(760px,calc(100vw - 24px));max-height:min(56vh,520px);margin:0;flex-direction:column;opacity:1;
+  background:rgba(16,33,47,.97);border:1px solid var(--line2);border-top:2px solid var(--accent);border-radius:var(--r-card);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+body.lk-hidopen .lk-pg:not([hidden]) .lk-offgroup>.body{overflow:auto;min-height:0}
+/* the row only in edit mode (the owner, 2026-11-21: "The new buttons also shouldn't show unless in edit mode") */
+body:not(.editing) .lk-dock{display:none}
+#lkmenu,.lk-pop,.lk-offgroup>.body,#lklib .body,.lk-menu{overscroll-behavior:contain}

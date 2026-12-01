@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Edit Going Merry's "Needs you" list from any session.
+
+  merry list                                  open items (id, group, due, checked, title)
+  merry add <group> "<title>" ["<detail>"] [--next "one next action"] [--effort "10 min"]
+            [--due YYYY-MM-DD [--approx]] [--ref "To-Do #7"] [--link URL] [--source S] [--verified YYYY-MM-DD]
+            group = the SUBJECT: Server (anything about the server) | Life | Decide (choices about the dev box projects)
+  merry verify <id>                           mark it re-checked today (clears "verify first")
+  merry done <id> ["why"]   merry settle <id> "why"   merry undo <id>   merry rm <id>
+  merry brief                                 write a fresh briefing now (takes a minute or two)
+
+Before adding, follow the checklist in merry/CLAUDE.md ("Adding to Needs you"): settled pages, freshness,
+duplicates, one item per roadmap number, subject not source, dates, one next action.
+"""
+import json, os, re, subprocess, sys
+from datetime import date
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+ITEMS = os.path.join(HERE, "data", "items.json")
+
+def load():
+    return json.load(open(ITEMS))
+
+def save(items):
+    tmp = ITEMS + ".tmp"
+    json.dump(items, open(tmp, "w"), indent=2, ensure_ascii=False)
+    os.replace(tmp, ITEMS)
+
+def main(a):
+    if not a or a[0] in ("-h", "--help", "help"):
+        print(__doc__); return
+    cmd, items = a[0], load()
+    if cmd == "list":
+        for i in sorted((i for i in items if not i.get("done")), key=lambda i: (i.get("due") or "9999", i["group"])):
+            print(f'{i["id"]:<30} {i["group"]:<7} {i.get("due", ""):<11} {i.get("verified") or i.get("asof"):<11} {i["title"]}')
+    elif cmd == "add":
+        opts = {}
+        for flag in ("--source", "--next", "--effort", "--due", "--ref", "--link", "--verified"):
+            if flag in a:
+                k = a.index(flag); opts[flag[2:]] = a[k + 1]; a = a[:k] + a[k + 2:]
+        approx = "--approx" in a
+        a = [x for x in a if x != "--approx"]
+        src = opts.pop("source", "Claude session")
+        if "due" in opts:
+            date.fromisoformat(opts["due"])   # fail loudly on a bad date
+        group, title = a[1].capitalize(), a[2]
+        if group not in ("Decide", "Server", "Life"):
+            sys.exit("group must be Decide, Server or Life")
+        base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:28] or "item"
+        iid, n = base, 2
+        while any(i["id"] == iid for i in items):
+            iid, n = f"{base}-{n}", n + 1
+        dup = [i for i in items if not i.get("done") and (i["title"].lower() == title.lower() or (opts.get("ref") and i.get("ref") == opts["ref"]))]
+        if dup:
+            sys.exit(f'already open: {dup[0]["id"]} ({dup[0]["title"]}). Update that one instead.')
+        it = {"id": iid, "group": group, "title": title, "detail": a[3] if len(a) > 3 else "",
+              "source": src, "asof": date.today().isoformat(), "verified": opts.pop("verified", date.today().isoformat()),
+              "done": False, "done_on": None, **opts}
+        if approx:
+            it["due_approx"] = True
+        items.append(it)
+        save(items); print("added", iid)
+    elif cmd in ("done", "settle", "undo", "rm", "verify"):
+        hit = [i for i in items if i["id"] == a[1]]
+        if not hit:
+            sys.exit(f"no item {a[1]}")
+        if cmd == "settle" and len(a) < 3:
+            sys.exit('settle needs a reason: merry settle <id> "why it is not a task"')
+        if cmd == "rm":
+            items = [i for i in items if i["id"] != a[1]]
+        elif cmd == "verify":
+            hit[0]["verified"] = date.today().isoformat()
+        else:
+            hit[0]["done"] = cmd in ("done", "settle")
+            hit[0]["done_on"] = date.today().isoformat() if hit[0]["done"] else None
+            if len(a) > 2:
+                hit[0]["closed_why"] = ("Settled: " if cmd == "settle" else "") + a[2]
+            elif cmd == "undo":
+                hit[0].pop("closed_why", None)
+        save(items); print(cmd, a[1])
+    elif cmd == "brief":
+        subprocess.run(["python3", os.path.join(HERE, "briefing.py")], check=False)
+    else:
+        sys.exit(__doc__)
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

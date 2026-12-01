@@ -1,0 +1,85 @@
+/* the dev box house style, v1 (2026-11-07).
+   Lifted from an app 5.5+ (theme pass t11, approved by the owner 2026-10-13). Read DIRECTION.md first.
+   Fonts: <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"> */
+
+:root {
+  color-scheme: dark;                /* dark only: the owner rejected light themes (CD t6) */
+  /* surfaces: blue-teal neutrals, hue ~205. Higher = lighter; no stacked shadows */
+  --bg: #091116; --bg2: #0d1820;
+  --panel: #14222c; --panel2: #1b2e3b; --panel3: #253b4b;
+  --line: rgba(255,255,255,.12); --line2: rgba(255,255,255,.22);
+  /* ink */
+  --text: #f4f9ff; --muted: #a9bccf; --dim: #8599ad;
+  /* colour roles: teal = selection / current state, gold = commit, green/red = outcome */
+  --accent: #38b8c7; --accent-ink: #d9e9fa; --accent-tint: rgba(56,184,199,.14);
+  --gold: #e2b04f; --gold-hi: #efc56d; --gold-ink: #071119;
+  --good: #5bd47b; --bad: #f0656b; --warn: #f0c75e;
+  /* type */
+  --font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Baloo 2', var(--font);
+  --fs-micro: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-body: 13px; --fs-md: 14px;
+  --fs-title: 16px; --fs-num: 20px; --fs-h2: 24px; --fs-h1: 28px;
+  /* radius: inner = outer - padding */
+  --r-control: 6px; --r-card: 10px; --r-panel: 12px; --r-modal: 14px;
+  --shadow-overlay: 0 24px 64px rgba(0,0,0,.55);   /* overlays only */
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--text); font: 400 var(--fs-md)/1.5 var(--font);
+  background: var(--bg);
+  background-image: radial-gradient(1200px 600px at 15% -10%, #12303a 0%, transparent 60%);
+  background-attachment: fixed;
+}
+a { color: var(--accent); }
+code { font: 12px ui-monospace, Consolas, monospace; background: var(--panel2); border: 1px solid var(--line);
+       border-radius: 4px; padding: 0 4px; word-break: break-word; color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* top bar: brand left, controls right (outlined buttons read as controls) */
+.topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 24px;
+          border-bottom: 1px solid var(--line); background: rgba(9,17,22,.6); }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 20px/1 var(--font-display); letter-spacing: .2px; }
+.brand svg { width: 30px; height: 30px; }
+.topbar .spacer { flex: 1; }
+.nav { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; font: 600 var(--fs-sm)/1 var(--font); color: var(--text);
+       background: transparent; border: 1px solid var(--line2); border-radius: var(--r-control); padding: 7px 11px;
+       text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--panel2); }
+.btn.gold { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.btn.gold:hover { background: var(--gold-hi); }
+
+/* pills: current state, teal by default; the dot carries the outcome colour */
+.pill { display: inline-flex; align-items: center; gap: 6px; font: 600 var(--fs-xs)/1 var(--font);
+        padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line2); background: var(--accent-tint); color: var(--accent-ink); }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.pill.good i { background: var(--good); } .pill.bad i { background: var(--bad); } .pill.warn i { background: var(--warn); }
+.pill.warn { color: var(--warn); background: rgba(240,199,94,.08); }
+
+/* page heading: Baloo, plain sentence underneath */
+.page { max-width: 1400px; margin: 0 auto; padding: 22px 24px 48px; }
+.page-head h1 { font: 800 var(--fs-h1)/1.1 var(--font-display); margin: 0; }
+.page-head p { color: var(--muted); margin: 4px 0 18px; }
+
+/* panels: header bar with sentence-case title + right-side action, then body */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-panel); min-width: 0; }
+.panel > header { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                  padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.panel > header h2 { font: 700 var(--fs-title)/1.2 var(--font); margin: 0; }
+.panel > header .meta { color: var(--dim); font-size: var(--fs-sm); }
+.panel > .body { padding: 6px 14px 14px; }
+
+/* key/value rows: big numbers stay neutral, the dot carries the colour */
+.kv { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.kv:first-child { border-top: 0; }
+.kv .k { color: var(--muted); font-size: var(--fs-body); }
+.kv .v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.kv .v small { display: block; font-weight: 400; color: var(--dim); font-size: var(--fs-xs); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 7px; background: var(--dim); vertical-align: 1px; }
+.dot.good { background: var(--good); } .dot.bad { background: var(--bad); } .dot.warn { background: var(--warn); }
+
+.muted { color: var(--muted); } .dim { color: var(--dim); }

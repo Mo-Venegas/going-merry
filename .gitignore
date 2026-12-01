@@ -1,0 +1,7 @@
+data/
+cache/
+out/
+*.log
+__pycache__/
+config/merry.json
+config/secrets*.json

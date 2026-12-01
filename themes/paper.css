@@ -1,0 +1,91 @@
+/* Going Merry, option "Morning paper" (2026-11-08): a LIGHT cream broadsheet, black ink, one cobalt spot colour.
+   NOTE: breaks DIRECTION.md rule 3 ("dark only"). That rule came from an app, where light looked wrong;
+   offered here because Merry is read in the morning. the owner decides.
+   Colour jobs: cobalt = now / current state / selection   ink black = commit   green/red = outcome
+                sky = rain   ochre = time windows (market hours) */
+:root{
+  color-scheme:light;
+  --bg:#f2ede2; --bg2:#ebe4d5; --panel:#faf7f0; --panel2:#ffffff; --panel3:#e7e0d1;
+  --line:rgba(36,30,20,.13); --line2:rgba(36,30,20,.28);
+  --text:#1c1912; --muted:#584f40; --dim:#887e6c;
+  --accent:#2a52be; --accent-ink:#183a8f; --accent-tint:rgba(42,82,190,.10);
+  --gold:#1c1912; --gold-hi:#000; --gold-ink:#faf7f0;
+  --good:#2c8a4b; --bad:#c2392a; --warn:#a8711a; --sky:#3d8cc4; --amber:#a8711a;
+  --chart-line:#3a3428; --logo-sun:#2a52be;
+  --k-decide:#e0b54a; --k-server:#7fb0d8; --k-life:#8cc996;
+  --font:'Instrument Sans',ui-sans-serif,system-ui,'Segoe UI',sans-serif;
+  --font-display:'Fraunces',Georgia,serif;
+  --mono:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
+  --sec:var(--panel);
+  --r-control:3px; --r-card:4px; --r-panel:4px;
+  --shadow-overlay:0 18px 50px rgba(30,24,14,.22);
+}
+body{background:var(--bg);background-image:none;color:var(--text);font-family:var(--font);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+code{background:var(--panel3);color:var(--text);border-color:var(--line);font-family:var(--font)}
+.topbar{background:var(--bg);border-bottom:4px double var(--text);padding:12px 20px 10px}
+.brand span{font:800 30px/1 var(--font-display);letter-spacing:-.02em;font-variation-settings:"SOFT" 0,"WONK" 1}
+.greet{font:italic 500 20px/1 var(--font-display);color:var(--muted)}
+.greet small{font:400 13px var(--font);font-style:normal;color:var(--dim)}
+.stat{font:600 11px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.stat b{color:var(--text)}
+.clock{font:700 24px/1 var(--font-display)}
+.btn{border-radius:var(--r-control);border-color:var(--line2);color:var(--text);font-family:var(--font)}
+.btn:hover{background:var(--panel3)}
+.btn.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.menu>.list{background:var(--panel2);border-color:var(--line2)}.menu .list a{color:var(--text)}.menu .list a:hover{background:var(--panel3)}
+.panel{background:var(--sec);border:1px solid var(--line);border-top:2px solid var(--text);border-radius:var(--r-panel);box-shadow:none}
+.panel>header{border-bottom:1px solid var(--line);padding:8px 14px}
+.panel>header h2{font:700 20px/1.1 var(--font-display);letter-spacing:-.01em}
+.panel>header .meta{font:600 11px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.panel>header .meta .btn,.panel>header .meta .seg button{text-transform:none;letter-spacing:0}
+.kv{border-color:var(--line)}
+.dot.good{background:var(--good)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+/* today ribbon on paper */
+.rb .sky{background:#ece5d6;border:1px solid var(--line)}
+.rb .day{background:linear-gradient(180deg,rgba(255,214,120,.35),rgba(255,214,120,.08))}
+.rb .now{background:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}.rb .now i{background:var(--accent)}
+.rb .tl{font:600 11px var(--font);color:var(--muted)}.rb .tl.hi{color:var(--bad)}.rb .tl.lo{color:var(--sky)}
+.rb .mkt{background:rgba(168,113,26,.10);border-color:rgba(168,113,26,.45);color:var(--amber);font-family:var(--font)}
+.rb .job{color:var(--dim);border-color:var(--line2);font-family:var(--font)}
+.rb .axis span,.rb .sunl{color:var(--dim);font-family:var(--font)}
+.rb .ev{background:var(--text);color:var(--bg)}
+.tape{font:600 12px var(--font)}.tape span{color:var(--muted)}.tape b{color:var(--text);font-family:var(--font)}
+/* briefing */
+.ai{border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 4%,#fff);border-radius:var(--r-card)}
+.ai .lbl{font:600 11px var(--font);text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.ai .head{font:700 19px/1.3 var(--font-display)}
+.ai h3{font:700 11px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.ai li{color:var(--muted)}.ai li b{color:var(--text)}
+/* needs you */
+.kind{border-color:var(--line);border-radius:var(--r-card)}
+.kind>h4{background:color-mix(in srgb,var(--kc) 45%,#fff)}
+.kind>h4 span,.kind>h4 em{background:#fff;color:var(--text);box-shadow:0 0 0 1px var(--line)}
+.kind>h4 span{font:700 13px var(--font-display)}
+.kind .rows{background:var(--panel2)}
+.item{border-color:var(--line)}.item .d{color:var(--muted)}
+.chk{border-color:var(--line2);color:var(--gold-ink);border-radius:2px}
+.item.done .chk{background:var(--gold);border-color:var(--gold)}
+.tag{border-color:rgba(168,113,26,.5);color:var(--amber)}
+/* feed */
+.chips{background:var(--sec)}
+.seg{border-color:var(--line2);border-radius:var(--r-control)}
+.seg button{color:var(--muted)}.seg button[aria-selected=true]{background:var(--accent-tint);color:var(--accent-ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.chip{border-color:var(--line2);color:var(--muted);border-radius:var(--r-control)}
+.chip.on{color:var(--text);background:color-mix(in srgb,var(--gc) 22%,#fff)}
+.fc{background:var(--panel2);border-color:var(--line);border-radius:var(--r-card);color:var(--text)}
+.fc:hover{border-color:var(--text)}
+.fc .gt{color:color-mix(in srgb,var(--gc) 55%,#000);font:700 11px var(--font);text-transform:uppercase;letter-spacing:.04em}
+.fc .mt{color:var(--dim)}
+.fc .ph{background:var(--panel3);border-radius:2px}
+.fc .ph.blank{background:color-mix(in srgb,var(--gc) 25%,#fff)}
+.fc .ph.blank span{font:800 22px var(--font-display);color:color-mix(in srgb,var(--gc) 50%,#000)}
+.fc .ph.pts{font-family:var(--font-display);color:var(--bad);background:rgba(194,57,42,.06)}
+.fc.lead .tt{font:800 26px/1.2 var(--font-display);letter-spacing:-.015em}
+/* weather + ship */
+.wx .deg,.shipcap b{font-family:var(--font-display);font-weight:800}
+.wx .what{color:var(--muted)}.wx .what b{font:700 17px var(--font-display);color:var(--text)}
+.day5{border-color:var(--line)}.day5 .p{color:var(--sky)}.day5 .lo{color:var(--dim)}
+.rng{background:var(--panel3)}.rng i{background:linear-gradient(90deg,var(--sky),#e08a3c)}
+.kv .v{font-family:var(--font)}.kv .v small{color:var(--dim)}
+.err{color:var(--bad)}
+*{scrollbar-color:var(--line2) transparent}

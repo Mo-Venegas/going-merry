@@ -1,0 +1,95 @@
+/* Going Merry, "Night edition" (2026-11-08): Morning paper's broadsheet structure, dark, on a nuanced green.
+   the owner: liked Chart room's greens "but it's too much green, needs to be more nuanced"; loved Paper's feeling,
+   but light mode is out ("makes my eyes want to seppuku"). So: green-tinted charcoal (not green), warm
+   paper-white ink, bold serif masthead, double rule, ruled section tops, square corners, spaced sans labels.
+   Colour jobs: pale buoy yellow = now / current state / selection   paper-white = commit   green/red = outcome
+                sky = rain   tan = time windows (market hours)
+   Unlike an app (blue-teal, gold, Baloo, rounded) and the Design Board (neutral black, red, mono caps). */
+:root{
+  color-scheme:dark;
+  --bg:#111714; --bg2:#151c18; --panel:#18201c; --panel2:#1e2722; --panel3:#29342d;
+  --line:rgba(236,232,220,.10); --line2:rgba(236,232,220,.24); --rule:rgba(236,232,220,.55);
+  --text:#ece8dc; --muted:#b3b5a8; --dim:#83897b;
+  --accent:#dccb6e; --accent-ink:#f6eebf; --accent-tint:rgba(220,203,110,.13);
+  --gold:#ece8dc; --gold-hi:#ffffff; --gold-ink:#111714;
+  --good:#8fcf9a; --bad:#e8786a; --warn:#d6b46a; --sky:#8fb7c9; --amber:#cfa772;
+  --chart-line:#d8d4c6; --logo-sun:#dccb6e;
+  --k-decide:#cdbd63; --k-server:#7ea7ba; --k-life:#7fbf8a;
+  --font:'Instrument Sans',ui-sans-serif,system-ui,'Segoe UI',sans-serif;
+  --font-display:'Fraunces',Georgia,serif;
+  --mono:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
+  --sec:var(--panel);
+  --r-control:3px; --r-card:3px; --r-panel:3px;
+}
+body{background-color:var(--bg);color:var(--text);font-family:var(--font);font-variant-numeric:tabular-nums;
+  background-image:radial-gradient(1200px 600px at 85% -20%,rgba(127,191,138,.06),transparent 60%),
+    radial-gradient(900px 500px at 0% 120%,rgba(126,167,186,.05),transparent 60%)}
+a{color:var(--accent)}
+code{background:var(--panel3);color:var(--text);border-color:var(--line);font-family:var(--font)}
+
+/* masthead */
+.topbar{background:var(--bg);border-bottom:4px double var(--rule);padding:12px 20px 10px}
+.brand span{font:800 30px/1 var(--font-display);letter-spacing:-.02em;font-variation-settings:"SOFT" 0,"WONK" 1}
+.greet{font:italic 500 20px/1 var(--font-display);color:var(--muted)}
+.greet small{font:400 13px var(--font);font-style:normal;color:var(--dim)}
+.stat{font:600 11px var(--font);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}.stat b{color:var(--text)}
+.clock{font:700 24px/1 var(--font-display)}
+.btn{border-radius:var(--r-control);border-color:var(--line2);color:var(--text);font-family:var(--font)}
+.btn:hover{border-color:var(--text);background:transparent}
+.btn.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.menu>.list{background:var(--panel2);border-color:var(--line2);border-radius:var(--r-card)}
+
+/* sections: ruled tops like a newspaper */
+.panel{background:var(--sec);border:1px solid var(--line);border-top:2px solid var(--rule);border-radius:var(--r-panel)}
+.panel>header{border-bottom:1px solid var(--line);padding:8px 14px}
+.panel>header h2{font:700 20px/1.1 var(--font-display);letter-spacing:-.01em}
+.panel>header .meta{font:600 11px var(--font);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.panel>header .meta .btn,.panel>header .meta .seg button{text-transform:none;letter-spacing:0}
+
+/* today ribbon */
+.rb .sky{background:#0d1310;border:1px solid var(--line);border-radius:2px}
+.rb .day{background:linear-gradient(180deg,rgba(220,203,110,.10),rgba(220,203,110,.02))}
+.rb .now{background:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}.rb .now i{background:var(--accent)}
+.rb .tl{font:600 11px var(--font);color:var(--muted)}.rb .tl.hi{color:var(--accent)}.rb .tl.lo{color:var(--sky)}
+.rb .mkt{background:rgba(207,167,114,.10);border-color:rgba(207,167,114,.40);color:var(--amber);font-family:var(--font);text-transform:uppercase;letter-spacing:.05em}
+.rb .job,.rb .axis span,.rb .sunl{font-family:var(--font);color:var(--dim)}
+.rb .ev{background:var(--gold);color:var(--gold-ink)}
+.tape{font:600 12px var(--font)}.tape span{color:var(--dim)}.tape b{color:var(--text);font-family:var(--font)}
+
+/* briefing */
+.ai{border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 4%,transparent);border-radius:var(--r-card)}
+.ai .lbl{font:600 11px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.ai .head{font:700 19px/1.3 var(--font-display)}
+.ai h3{font:700 11px var(--font);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.ai li{color:var(--muted)}.ai li b{color:var(--text)}.ai li::before{color:var(--accent)}
+
+/* needs you */
+.kind{border-color:var(--line);border-radius:var(--r-card)}
+.kind>h4{background:color-mix(in srgb,var(--kc) 32%,var(--panel))}
+.kind>h4 span,.kind>h4 em{background:rgba(10,14,12,.78);color:var(--text)}
+.kind>h4 span{font:700 13px var(--font-display)}
+.kind .rows{background:var(--panel2)}
+.chk{border-radius:2px}
+.tag{border-color:rgba(214,180,106,.5);color:var(--warn)}
+
+/* feed */
+.chips{background:var(--sec)}
+.seg{border-color:var(--line2);border-radius:var(--r-control)}
+.seg button{color:var(--muted)}.seg button[aria-selected=true]{background:var(--accent-tint);color:var(--accent-ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.chip{border-radius:var(--r-control);border-color:var(--line2)}
+.chip.on{color:var(--text);background:color-mix(in srgb,var(--gc) 16%,transparent)}
+.fc{background:var(--panel2);border-color:var(--line);border-radius:var(--r-card)}
+.fc:hover{border-color:var(--rule)}
+.fc .gt{color:color-mix(in srgb,var(--gc) 80%,var(--text));font:700 11px var(--font);text-transform:uppercase;letter-spacing:.05em}
+.fc .ph{border-radius:2px}
+.fc .ph.blank{background:color-mix(in srgb,var(--gc) 16%,var(--panel3))}
+.fc .ph.blank span{font:800 22px var(--font-display);color:color-mix(in srgb,var(--gc) 70%,#fff)}
+.fc .ph.pts{font-family:var(--font-display);color:var(--accent);background:rgba(220,203,110,.06)}
+.fc.lead .tt{font:800 26px/1.2 var(--font-display);letter-spacing:-.015em}
+
+/* weather + ship */
+.wx .deg,.shipcap b{font-family:var(--font-display);font-weight:800}
+.wx .what{color:var(--muted)}.wx .what b{font:700 17px var(--font-display);color:var(--text)}
+.day5 .p{color:var(--sky)}.day5 .lo,.day5 .hi{font-family:var(--font)}
+.rng i{background:linear-gradient(90deg,var(--sky),var(--accent))}
+.kv .v{font-family:var(--font)}

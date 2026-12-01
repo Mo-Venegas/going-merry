@@ -1,0 +1,110 @@
+{
+  "_note": "Copy to config/merry.json and edit. Every key is optional; see docs/Configuration.md.",
+  "location": {
+    "name": "New York, NY",
+    "lat": 40.7128,
+    "lon": -74.006
+  },
+  "theme": "deck",
+  "features": {
+    "server": false,
+    "briefing": false,
+    "crowsnest": true
+  },
+  "trusted_networks": [
+    "127.0.0.0/8",
+    "::1/128",
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "100.64.0.0/10"
+  ],
+  "proxy_network": "",
+  "tickers": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "BTC-USD"
+  ],
+  "market_hours": {
+    "open": "09:30",
+    "close": "16:00",
+    "days": "mon-fri"
+  },
+  "schedule": [],
+  "brief_at": null,
+  "brief_model": "claude-sonnet-5-5",
+  "brief_effort": "high",
+  "links_page": {
+    "search": "https://www.google.com/search?q=",
+    "search_name": "Google",
+    "tiles": "cards",
+    "new_tab": true
+  },
+  "feed": {
+    "news": [
+      {
+        "name": "Tech",
+        "color": "#38b8c7",
+        "sources": [
+          {
+            "type": "rss",
+            "name": "The Verge",
+            "url": "https://www.theverge.com/rss/index.xml"
+          },
+          {
+            "type": "hn"
+          }
+        ]
+      },
+      {
+        "name": "World",
+        "color": "#7fa9c9",
+        "sources": [
+          {
+            "type": "rss",
+            "name": "BBC",
+            "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+          }
+        ]
+      },
+      {
+        "name": "Science",
+        "color": "#6fc4a9",
+        "sources": [
+          {
+            "type": "rss",
+            "name": "Ars Technica",
+            "url": "https://feeds.arstechnica.com/arstechnica/science"
+          }
+        ]
+      }
+    ],
+    "fun": [
+      {
+        "name": "Games",
+        "color": "#d8b86c",
+        "sources": [
+          {
+            "type": "rss",
+            "name": "Polygon",
+            "url": "https://www.polygon.com/rss/index.xml"
+          }
+        ]
+      },
+      {
+        "name": "Homelab",
+        "color": "#a6d97a",
+        "sources": [
+          {
+            "type": "reddit",
+            "subs": [
+              "selfhosted",
+              "homelab"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
