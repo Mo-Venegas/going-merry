@@ -4,9 +4,11 @@
 needs you, a news and fun feed, the weather and markets, and a links page that can replace a homepage dashboard. One small
 Python program, no frameworks, no database, no build step.
 
-![Today](media/today.png)
+![Today, on a real install (personal details blurred)](media/today.png)
 
-![Links](media/links.png)
+![Links, the start page, with the sky behind it](media/links.png)
+
+*Screenshots from a real install, with personal details blurred. A fresh copy starts from demo data instead; see [Make It Yours](docs/Make%20It%20Yours.md).*
 
 ## What it does
 
@@ -31,9 +33,17 @@ python3 server.py                # then open http://localhost:8700
 Python 3.10 or newer, nothing to install. Weather comes from Open-Meteo and quotes from Yahoo Finance, both without a key.
 Changes (ticking a to-do, editing links) are only allowed from the networks in `trusted_networks`; anyone else can view.
 
+## Make it yours
+
+A fresh copy runs on made-up demo data, so you can see every part before adding your own. Then: your city and feeds in
+`config/merry.json`, your links from the Links page's Edit mode, your to-dos from Needs You, and the layout by dragging.
+The walkthrough, with pictures: [Make It Yours](docs/Make%20It%20Yours.md).
+
+![A fresh copy on demo data](media/demo-today.png)
+
 ## Docs
 
-[Configuration](docs/Configuration.md) · [Features](docs/Features.md) · [Links Page](docs/Links%20Page.md) ·
+[Make It Yours](docs/Make%20It%20Yours.md) · [Configuration](docs/Configuration.md) · [Features](docs/Features.md) · [Links Page](docs/Links%20Page.md) ·
 [Crow's Nest](docs/Crows%20Nest.md) · [AI Briefing](docs/AI%20Briefing.md) · [Server Panel](docs/Server%20Panel.md) ·
 [How This Was Built](docs/How%20This%20Was%20Built.md)
 
