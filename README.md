@@ -24,7 +24,7 @@ Python program, no frameworks, no database, no build step.
 ## Run it
 
 ```sh
-git clone https://github.com/Mo-Venegas/going_merry.git && cd going_merry
+git clone https://github.com/Mo-Venegas/going-merry.git && cd going-merry
 python3 tools/demo.py            # made-up demo data (skip it to start empty)
 cp config/merry.example.json config/merry.json
 python3 server.py                # then open http://localhost:8700
